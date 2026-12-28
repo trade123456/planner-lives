@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Planner das lives</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232f3e4e'/%3E%3Cpath d='M12 9l12 7-12 7z' fill='%23F8BBD0'/%3E%3C/svg%3E">
+<style>
+:root {
+  --fundo: #f5f6f8;
+  --papel: #ffffff;
+  --tinta: #1f2933;
+  --tinta-2: #5a6672;
+  --linha: #e1e5ea;
+  --acento: #2f3e4e;
+  --acento-claro: #e6eaef;
+  --promo: #f1e7d3;
+  --promo-borda: #a9905c;
+  --cupom: #ffffff;
+  --cupom-borda: #7c8894;
+  --erro: #b3123f;
+  --mes: #8ecae6; /* muda a cada mês, pelo JavaScript */
+  --texto: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--fundo); color: var(--tinta); font: 400 15px/1.45 var(--texto); }
+h1, h2, h3, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+h1, h2, h3 { font-family: var(--texto); font-weight: 600; line-height: 1.15; text-wrap: balance; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid #2563c9; outline-offset: 2px; }
+svg.i { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.pagina { max-width: 1440px; margin: 0 auto; padding: 20px 28px 56px; }
+
+/* Botões */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 7px 15px; border: 1px solid var(--linha); border-radius: 8px; background: var(--papel); font-weight: 600; white-space: nowrap; }
+.btn:hover { border-color: #8a96a3; }
+.btn.forte { background: var(--acento); border-color: var(--acento); color: #fff; }
+.btn.forte:hover { background: #1f2933; }
+.btn.simples { border-color: transparent; background: transparent; }
+.btn.simples:hover { background: var(--acento-claro); }
+.btn.icone { width: 40px; padding: 0; font-size: 19px; }
+
+/* Topo */
+.topo { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 18px; }
+.marca { font: 600 24px/1.2 var(--texto); }
+.acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Avisos */
+.aviso { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 14px; padding: 10px 12px 10px 16px; border-radius: 12px; background: var(--acento-claro); }
+.aviso p { flex: 1 1 300px; }
+.aviso.erro { background: #fde4ea; color: #6d0b2a; }
+.aviso .btn { min-height: 36px; }
+.aviso .btn.simples:hover { background: rgba(255, 255, 255, .7); }
+
+/* Abas dos meses e folha */
+.abas { display: flex; margin-bottom: 14px; border-bottom: 1px solid var(--linha); overflow-x: auto; scrollbar-width: thin; }
+.abas button { flex: none; min-height: 42px; padding: 8px 14px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--tinta-2); font-weight: 600; }
+.abas button:hover { color: var(--tinta); }
+.abas button:focus-visible { outline-offset: -3px; }
+.abas button[aria-current] { border-bottom-color: var(--mes); color: var(--tinta); font-weight: 700; }
+.folha { padding: 14px 18px 20px; border: 1px solid var(--linha); border-top: 4px solid var(--mes); border-radius: 12px; background: var(--papel); box-shadow: 0 8px 26px rgba(31, 41, 51, .06); }
+
+/* Mês e resumo */
+.mes { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.mes h1 { font-size: 30px; margin-right: auto; }
+.mes h1::first-letter { text-transform: uppercase; }
+.resumo { display: grid; grid-template-columns: minmax(0, 1fr) 150px 150px; gap: 10px; margin-bottom: 14px; }
+.cartao { padding: 12px 14px; border-radius: 8px; box-shadow: 0 2px 6px rgba(31, 41, 51, .07); }
+.cartao > b, .total b { display: block; font-size: 32px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cartao.lives { display: flex; align-items: center; gap: 26px; background: #e9edf2; }
+.cartao.promocao { background: var(--promo); }
+.cartao.cupom { border: 1.5px dashed var(--cupom-borda); }
+.horas { flex: 1; min-width: 0; }
+.horas > p { margin-bottom: 6px; }
+.faixa { display: flex; gap: 4px; }
+.faixa div { flex: 1 1 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; min-height: 36px; padding: 4px 10px; border-radius: 6px; }
+.faixa span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.faixa .vazia { background: var(--papel); }
+
+/* Legenda e filtros */
+.filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; margin-bottom: 16px; }
+.grupo { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.grupo > span { color: var(--tinta-2); margin-right: 3px; }
+.filtro { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 4px 13px; border: 1px solid var(--borda, var(--linha)); border-radius: 8px; font-weight: 600; }
+.filtro.tipo { background: #e9edf2; border-color: #7c8894; }
+.filtro.tipo.promocao { background: var(--promo); border-color: var(--promo-borda); }
+.filtro.tipo.cupom { background: var(--papel); border: 1.5px dashed var(--cupom-borda); }
+.filtro[aria-pressed="true"] { border: 1px solid var(--tinta) !important; box-shadow: 0 0 0 2px var(--tinta); }
+
+/* Calendário */
+.corpo { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 20px; align-items: start; }
+.calendario { border: 1px solid var(--linha); border-radius: 8px; background: var(--papel); overflow: hidden; }
+.semana, .grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.semana { background: var(--mes); }
+.semana span { padding: 7px 0; text-align: center; font-weight: 700; font-size: 14px; }
+.semana span::first-letter { text-transform: uppercase; }
+.dia { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 4px; min-height: 122px; min-width: 0; padding: 7px; border: 0; border-top: 1px solid var(--linha); border-right: 1px solid var(--linha); background: var(--papel); text-align: left; }
+.dia:nth-child(7n) { border-right: 0; }
+.dia:hover { background: #f3f5f8; }
+.dia:focus-visible { outline-offset: -3px; }
+.dia.fora { background: #f8f8fa; }
+.dia.fora .num { color: #66727f; font-weight: 400; }
+.cab { display: flex; align-items: center; justify-content: space-between; min-height: 27px; }
+.num { display: grid; place-items: center; min-width: 27px; height: 27px; border-radius: 8px; font: 700 15px/1 var(--texto); }
+.hoje .num { background: var(--acento); color: #fff !important; }
+.ativos { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--tinta-2); }
+.item { display: block; min-width: 0; padding: 4px 6px; border-left: 4px solid var(--borda, var(--promo-borda)); border-radius: 6px; font-size: 13px; line-height: 1.28; }
+.item > span { display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.item b { font-weight: 700; }
+.linha { border-left: 4px solid var(--borda, var(--promo-borda)); }
+.item.promocao, .linha.promocao { background: var(--promo); border-left-color: var(--promo-borda); }
+.item.cupom, .linha.cupom { background: var(--cupom); border: 1.5px dashed var(--cupom-borda); }
+.mais { padding-left: 7px; font-size: 13px; font-weight: 600; color: var(--tinta-2); }
+
+/* Cupons ativos */
+.lateral { padding: 14px; border: 1px solid var(--linha); border-radius: 8px; background: var(--papel); box-shadow: 0 2px 6px rgba(31, 41, 51, .07); }
+.lateral h2, .lista h2 { font-size: 19px; }
+.alterna { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin: 12px 0 14px; padding: 3px; border-radius: 11px; background: var(--fundo); }
+.alterna button { min-height: 34px; border: 0; border-radius: 8px; background: transparent; font-weight: 600; }
+.alterna button[aria-pressed="true"] { background: var(--papel); box-shadow: 0 1px 4px rgba(31, 41, 51, .18); }
+.ticket { padding: 12px 0; border-top: 1px dashed #b6bfc8; }
+.ticket:first-child { border-top: 0; padding-top: 0; }
+.codigo { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 40px; margin-bottom: 7px; padding: 5px 12px; border: 1.5px dashed var(--cupom-borda); border-radius: 9px; background: var(--fundo); font: 700 18px/1.2 var(--texto); letter-spacing: .02em; overflow-wrap: anywhere; text-align: left; }
+.codigo:hover { background: var(--acento-claro); }
+.ticket h3 { font: 600 16px/1.3 var(--texto); overflow-wrap: anywhere; }
+.ticket p { color: var(--tinta-2); font-size: 15px; overflow-wrap: anywhere; }
+.ticket .estado { color: var(--tinta); }
+.vazio { color: var(--tinta-2); }
+
+/* Lista do mês (celular) */
+.lista { display: none; }
+.linha { display: flex; align-items: flex-start; gap: 12px; padding: 10px 13px; border-radius: 8px; overflow-wrap: anywhere; }
+.linha > div:first-child { flex: 1; min-width: 0; }
+.linha h3 { font: 700 16px/1.3 var(--texto); }
+.linha p { font-size: 15px; }
+.descricao { margin-top: 4px; white-space: pre-line; }
+.linha .btn { background: rgba(255, 255, 255, .8); color: var(--tinta); border-color: transparent; }
+
+/* Janelas */
+dialog { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-top: 4px solid var(--acento); border-radius: 12px; background: var(--papel); color: var(--tinta); box-shadow: 0 24px 70px rgba(31, 41, 51, .32); }
+dialog::backdrop { background: rgba(31, 41, 51, .42); }
+.janela { padding: 22px 24px 24px; }
+.janela-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.janela-cab h2 { font-size: 25px; padding-top: 5px; }
+.janela-cab h2::first-letter { text-transform: uppercase; }
+.janela h3.sub { margin: 20px 0 8px; font-size: 17px; }
+.pilha { display: grid; gap: 8px; }
+.botoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.par { display: flex; gap: 6px; }
+.campos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.campo { display: grid; gap: 5px; align-content: start; min-width: 0; }
+.campo.largo { grid-column: 1 / -1; }
+.campo > span, fieldset legend { font-weight: 600; }
+.campo small, .dica { color: var(--tinta-2); font-size: 14px; }
+input:not([type]), input[type="text"], input[type="password"], input[type="date"], input[type="time"], textarea { width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid #7c8894; border-radius: 10px; background: var(--papel); }
+textarea { min-height: 76px; resize: vertical; }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+fieldset legend { padding: 0; margin-bottom: 6px; }
+.opcoes { display: flex; flex-wrap: wrap; gap: 7px; }
+.opcoes label { position: relative; }
+.opcoes input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.opcoes span { display: inline-flex; align-items: center; min-height: 40px; padding: 5px 14px; border: 2px solid transparent; border-radius: 8px; background: var(--fundo); font-weight: 600; }
+.opcoes input:checked + span { border-color: var(--tinta); }
+.opcoes input:focus-visible + span { outline: 3px solid #2563c9; outline-offset: 2px; }
+.msg-erro { grid-column: 1 / -1; color: var(--erro); font-weight: 600; }
+.pessoa { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+input[type="color"] { width: 48px; height: 44px; padding: 3px; border: 1px solid #7c8894; border-radius: 10px; background: var(--papel); cursor: pointer; }
+.arquivo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; padding: 12px 0; border-top: 1px solid var(--linha); }
+.passos { margin: 14px 0; padding-left: 22px; display: grid; gap: 8px; }
+.janela a { color: #1d56b0; }
+button:disabled { opacity: .6; cursor: default; }
+.arquivo p { color: var(--tinta-2); font-size: 15px; }
+
+.recado { position: fixed; inset: auto auto 20px 50%; transform: translateX(-50%); margin: 0; display: none; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 24px); padding: 10px 12px 10px 18px; border: 0; border-radius: 12px; background: var(--tinta); color: #fff; box-shadow: 0 8px 26px rgba(31, 41, 51, .3); }
+.recado:popover-open, .recado.aberto { display: flex; }
+.recado button { min-height: 36px; padding: 4px 12px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, .16); color: #fff; font-weight: 600; }
+
+@media (max-width: 1100px) {
+  .corpo { grid-template-columns: minmax(0, 1fr); }
+  .lateral { order: 1; }
+  .lista { order: 2; }
+}
+@media (max-width: 700px) {
+  .pagina { padding: 14px 12px 40px; }
+  .topo { margin-bottom: 14px; }
+  .acoes { width: 100%; }
+  .acoes .btn { flex: 1 1 auto; padding: 7px 10px; }
+  .mes h1 { flex: 1 0 100%; }
+  .mes .btn.hoje-btn { flex: 1; }
+  .folha { padding: 12px 8px 14px; }
+  .resumo { grid-template-columns: 1fr 1fr; }
+  .cartao.lives { grid-column: 1 / -1; flex-direction: column; align-items: stretch; gap: 10px; }
+  .total { display: flex; align-items: baseline; gap: 8px; }
+  .faixa { flex-direction: column; }
+  .faixa div { flex: none !important; min-height: 34px; }
+  .filtros { gap: 12px; }
+  .filtro { min-height: 40px; }
+  .grupo > span { flex-basis: 100%; }
+  .semana span { font-size: 13px; }
+  .dia { min-height: 66px; padding: 4px; gap: 3px; }
+  .cab { justify-content: center; }
+  .ativos, .item > span { display: none; }
+  .item { height: 10px; padding: 0; border-radius: 3px; }
+  .item.cupom { border-width: 1.5px; }
+  .mais { padding: 0; text-align: center; line-height: 1; }
+  .lista { display: block; }
+  .lista h2 { margin-bottom: 12px; }
+  .lista h3.data { margin: 14px 0 6px; font: 600 15px/1.3 var(--texto); color: var(--tinta-2); }
+  .lista h3.data::first-letter { text-transform: uppercase; }
+  .campos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .janela { padding: 18px 16px 20px; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-esq" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-dir" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-cupom" viewBox="0 0 24 24"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM14 6v12"/></symbol>
+  <symbol id="i-copiar" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></symbol>
+</svg>
+
+<div class="pagina">
+  <header class="topo">
+    <div class="marca">Planner das lives</div>
+    <div class="acoes">
+      <button class="btn" data-acao="apresentadores">Apresentadores</button>
+      <button class="btn" data-acao="importar">Importar</button>
+      <button class="btn" data-acao="exportar">Exportar</button>
+      <button class="btn" data-acao="publicar">Publicar</button>
+    </div>
+  </header>
+
+  <div id="avisos" aria-live="polite"></div>
+
+  <nav class="abas" id="abas" aria-label="Meses"></nav>
+
+  <main class="folha" id="folha">
+    <div class="mes">
+      <h1 id="nomeMes" aria-live="polite"></h1>
+      <button class="btn icone" data-acao="anterior" aria-label="Mês anterior"><svg class="i"><use href="#i-esq"/></svg></button>
+      <button class="btn hoje-btn" data-acao="hoje">Hoje</button>
+      <button class="btn icone" data-acao="proximo" aria-label="Próximo mês"><svg class="i"><use href="#i-dir"/></svg></button>
+    </div>
+    <section class="resumo" id="resumo" aria-label="Resumo do mês"></section>
+    <section class="filtros" id="filtros" aria-label="Legenda e filtros"></section>
+    <div class="corpo">
+      <section class="calendario" aria-label="Calendário">
+        <div class="semana" id="semana" aria-hidden="true"></div>
+        <div class="grade" id="grade"></div>
+      </section>
+      <section class="lista" id="lista"></section>
+      <aside class="lateral" id="cupons" aria-label="Cupons ativos"></aside>
+    </div>
+  </main>
+</div>
+
+<dialog id="janela" aria-labelledby="tituloJanela"><div class="janela" id="conteudo"></div></dialog>
+<div class="recado" id="recado" role="status" popover="manual"></div>
+<input type="file" id="arquivo" accept=".json,application/json" multiple hidden>
+
+<script>
+"use strict";
+
+/* ===== Configuração ===== */
+const INICIO_SEMANA = 0; // 0 = domingo, 1 = segunda
+const PRIMEIRO_MES = "2027-01"; // a página abre neste mês até ele chegar; depois, no mês atual
+const ARQUIVOS = { agenda: "data/agenda.json", apresentadores: "data/apresentadores.json" };
+const REPOSITORIO = "trade123456/planner-lives"; // onde o botão Publicar grava
+const RAMO = "main";
+const CHAVE = "planner-lives:" + location.pathname.replace(/index\.html$/, "");
+const LINK_CHAVE = "https://github.com/settings/personal-access-tokens/new?name=Planner+das+lives&description=Publicar+a+agenda&expires_in=366&contents=write";
+const PASTEIS = ["#F8BBD0", "#BBDEFB", "#C8E6C9", "#FFE0B2", "#E1BEE7", "#FFF3A8", "#B2EBF2", "#FFCCBC", "#C5CAE9", "#E6EE9C", "#B2DFDB", "#F0C4F5"];
+const CORES_MES = ["#8ecae6", "#cdb4f6", "#ffafcc", "#a8e0b0", "#ffc6a8", "#ffd86b", "#9ddcd5", "#b8c4ff", "#ffe08a", "#ffb3c1", "#c9e088", "#ff9e9e"];
+const TIPOS = { live: "Live", promocao: "Promoção", cupom: "Cupom" };
+const SEM = "\u0000sem"; // filtro das lives sem apresentador
+
+/* Usado só quando o arquivo é aberto direto do computador, sem publicar.
+   Na página publicada, os dados vêm sempre da pasta data. */
+const INICIAL = {
+  apresentadores: [
+    {"nome": "Thayná", "cor": "#F8BBD0"},
+    {"nome": "Graziele", "cor": "#BBDEFB"},
+    {"nome": "Marco Antonio", "cor": "#C8E6C9"}
+  ],
+  agenda: []
+};
+
+/* ===== Utilidades ===== */
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const icone = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const iso = d => `${String(d.getFullYear()).padStart(4, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const paraData = s => { const [a, m, d] = s.split("-").map(Number); return new Date(a, m - 1, d); };
+const somaDias = (s, n) => { const d = paraData(s); d.setDate(d.getDate() + n); return iso(d); };
+const hoje = () => iso(new Date());
+const dataValida = s => typeof s === "string" && /^[12]\d{3}-\d\d-\d\d$/.test(s) && iso(paraData(s)) === s;
+const horaValida = s => typeof s === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+const corValida = s => typeof s === "string" && /^#[0-9a-f]{6}$/i.test(s);
+const formata = (s, op) => paraData(s).toLocaleDateString("pt-BR", op);
+const dataLonga = s => formata(s, { weekday: "long", day: "numeric", month: "long" });
+const dataCurta = s => formata(s, { day: "2-digit", month: "2-digit" });
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+const novoId = () => Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+const mesmoNome = (a, b) => a.localeCompare(b, "pt-BR", { sensitivity: "accent" }) === 0;
+
+function minutos(item) {
+  const m = h => Number(h.slice(0, 2)) * 60 + Number(h.slice(3));
+  const total = m(item.horaFim) - m(item.horaInicio);
+  return total < 0 ? total + 1440 : total; // termina depois da meia-noite
+}
+function duracao(min) {
+  const h = Math.floor(min / 60), m = min % 60;
+  return !h && m ? `${m}min` : `${h}h${m ? String(m).padStart(2, "0") : ""}`;
+}
+
+/* Escolhe a cor de texto com contraste mínimo de 4,5:1 sobre o fundo. */
+function luminancia(hex) {
+  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+  return .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
+}
+function contraste(a, b) {
+  const [x, y] = [luminancia(a), luminancia(b)].sort((p, q) => q - p);
+  return (x + .05) / (y + .05);
+}
+const textoSobre = fundo => ["#1f2933", "#ffffff"].find(t => contraste(fundo, t) >= 4.5) || "#000000";
+const pintura = cor => `background:${cor};color:${textoSobre(cor)};--borda:${borda(cor)}`;
+
+/* Tom mais forte da mesma cor, para a borda dos itens. */
+function borda(hex) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+  if (d < 10) return "#7c8894";
+  const h = max === r ? (g - b) / d : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return hslHex((h * 60 + 360) % 360, 55, 46);
+}
+
+/* Sugere o pastel mais distante das cores já em uso. */
+function sugereCor(lista) {
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const usadas = lista.map(p => p.cor);
+  const distancia = c => Math.min(999, ...usadas.map(u => Math.hypot(...rgb(c).map((v, i) => v - rgb(u)[i]))));
+  let opcoes = PASTEIS.filter(c => distancia(c) > 24);
+  if (!opcoes.length) opcoes = Array.from({ length: 72 }, (_, i) => hslHex(i * 5, i % 2 ? 62 : 80, i % 2 ? 78 : 86));
+  return opcoes.reduce((m, c) => distancia(c) > distancia(m) ? c : m);
+}
+function hslHex(h, s, l) {
+  const a = s / 100 * Math.min(l / 100, 1 - l / 100);
+  const f = n => { const k = (n + h / 30) % 12; return Math.round(255 * (l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, "0"); };
+  return ("#" + f(0) + f(8) + f(4)).toUpperCase();
+}
+
+/* ===== Leitura e validação dos dados ===== */
+function leAgenda(bruto) {
+  if (!Array.isArray(bruto)) return { itens: [], erros: ["a agenda precisa ser uma lista de itens entre colchetes [ ]"] };
+  const itens = [], erros = [], ids = new Set();
+  bruto.forEach((x, i) => {
+    const onde = `item ${i + 1}`;
+    if (!x || typeof x !== "object") return erros.push(`${onde}: formato inválido`);
+    const titulo = String(x.titulo ?? "").trim();
+    const erro = !Object.hasOwn(TIPOS, x.tipo) ? "tipo deve ser live, promocao ou cupom"
+      : !titulo ? "falta o título"
+      : !dataValida(x.data) ? "data deve existir e usar aaaa-mm-dd"
+      : x.tipo === "live" && !(horaValida(x.horaInicio) && horaValida(x.horaFim)) ? "horários devem usar hh:mm"
+      : x.tipo === "live" && x.horaInicio === x.horaFim ? "início e fim da live são iguais"
+      : x.tipo === "cupom" && !String(x.codigo ?? "").trim() ? "falta o código do cupom"
+      : x.tipo === "cupom" && !dataValida(x.validade) ? "validade deve usar aaaa-mm-dd"
+      : x.tipo === "cupom" && x.validade < x.data ? "a validade é anterior à data de início" : "";
+    if (erro) return erros.push(`${onde}${titulo ? ` (${titulo})` : ""}: ${erro}`);
+    let id = String(x.id ?? "").trim() || `item-${i + 1}`;
+    while (ids.has(id)) id += "-b";
+    ids.add(id);
+    const item = { id, tipo: x.tipo, titulo, data: x.data };
+    if (x.tipo === "live") {
+      item.horaInicio = x.horaInicio; item.horaFim = x.horaFim;
+      const nome = String(x.apresentador ?? "").trim();
+      if (nome) item.apresentador = nome;
+    }
+    if (x.tipo === "cupom") {
+      item.codigo = String(x.codigo).trim(); item.validade = x.validade;
+    }
+    const descricao = String(x.descricao ?? "").trim();
+    if (descricao) item.descricao = descricao;
+    itens.push(item);
+  });
+  return { itens: ordena(itens), erros };
+}
+function leApresentadores(bruto) {
+  if (!Array.isArray(bruto)) return { itens: [], erros: ["o cadastro precisa ser uma lista entre colchetes [ ]"] };
+  const itens = [], erros = [];
+  bruto.forEach((x, i) => {
+    const nome = String(x?.nome ?? "").trim();
+    if (!nome) erros.push(`apresentador ${i + 1}: falta o nome`);
+    else if (itens.some(p => mesmoNome(p.nome, nome))) erros.push(`${nome}: nome repetido`);
+    else if (!corValida(x.cor)) erros.push(`${nome}: a cor deve ser como #F8BBD0`);
+    else itens.push({ nome, cor: x.cor.toUpperCase() });
+  });
+  return { itens, erros };
+}
+function ordena(lista) {
+  const chave = i => `${i.data} ${({ promocao: "0", cupom: "1", live: "2" })[i.tipo]} ${i.horaInicio || ""} ${i.id}`;
+  return lista.sort((a, b) => chave(a) < chave(b) ? -1 : 1);
+}
+
+/* ===== Estado =====
+   "publicado" é o que está nos arquivos; "dados" é o que aparece na tela.
+   Só existe rascunho no navegador enquanto os dois forem diferentes. */
+let publicado = null;
+let dados = { agenda: [], apresentadores: [] };
+let base = "";           // versão publicada em que o rascunho se apoia
+let errosLeitura = [];
+let publicando = false;
+let semGravar = false;
+const abertura = paraData((hoje() < PRIMEIRO_MES ? PRIMEIRO_MES : hoje().slice(0, 7)) + "-01");
+let mes = { a: abertura.getFullYear(), m: abertura.getMonth() };
+let cupomPor = "semana";
+const filtro = { pessoas: new Set(), tipos: new Set() };
+
+const texto = v => JSON.stringify(v);
+const mudou = k => !publicado || texto(dados[k]) !== texto(publicado[k]);
+const temRascunho = () => mudou("agenda") || mudou("apresentadores");
+const copia = v => JSON.parse(JSON.stringify(v));
+
+function leRascunho() {
+  try {
+    const r = JSON.parse(localStorage.getItem(CHAVE));
+    if (!r) return null;
+    return { agenda: leAgenda(r.agenda).itens, apresentadores: leApresentadores(r.apresentadores).itens, base: r.base || "" };
+  } catch { return null; }
+}
+function grava() {
+  try {
+    if (publicado && !temRascunho()) { localStorage.removeItem(CHAVE); base = texto(publicado); }
+    else localStorage.setItem(CHAVE, JSON.stringify({ ...dados, base }));
+    semGravar = false;
+  } catch { semGravar = true; }
+}
+function altera(fn, recadoTexto) {
+  const antes = copia(dados);
+  fn(dados);
+  ordena(dados.agenda);
+  grava(); desenha();
+  if (recadoTexto) recado(recadoTexto, () => { dados = antes; grava(); desenha(); redesenhaJanela(); });
+}
+function usaRascunho() {
+  const r = leRascunho();
+  if (r) { dados = { agenda: r.agenda, apresentadores: r.apresentadores }; base = r.base; }
+  else { dados = copia(publicado || { agenda: [], apresentadores: [] }); base = publicado ? texto(publicado) : ""; }
+}
+
+async function carrega() {
+  const busca = async (k, le) => {
+    let bruto;
+    try {
+      const r = await fetch(ARQUIVOS[k], { cache: "no-cache" });
+      if (!r.ok) throw new Error(r.status === 404 ? "arquivo não encontrado" : `erro ${r.status}`);
+      const corpo = await r.text();
+      try { bruto = JSON.parse(corpo.replace(/^\uFEFF/, "")); } catch { throw new Error("o JSON tem um erro de escrita, como vírgula ou aspas faltando"); }
+    } catch (e) {
+      errosLeitura.push(`${ARQUIVOS[k]}: ${e instanceof TypeError ? "sem conexão" : e.message}`);
+      return null;
+    }
+    const { itens, erros } = le(bruto);
+    errosLeitura.push(...erros.map(x => `${ARQUIVOS[k]}, ${x}`));
+    return itens;
+  };
+  if (location.protocol === "file:") {
+    errosLeitura = ["arquivo-local"];
+    publicado = { agenda: leAgenda(INICIAL.agenda).itens, apresentadores: leApresentadores(INICIAL.apresentadores).itens };
+  } else {
+    // Quem publica lê direto do GitHub, sem esperar a página pública atualizar.
+    if (leChave()) { try { publicado = (await baixaPublicado()).dados; } catch { publicado = null; } }
+    if (!publicado) {
+    const [agenda, apresentadores] = await Promise.all([busca("agenda", leAgenda), busca("apresentadores", leApresentadores)]);
+    if (agenda && apresentadores) publicado = { agenda, apresentadores };
+    else if (!leRascunho()) dados = { agenda: agenda || [], apresentadores: apresentadores || [] };
+    }
+  }
+  if (publicado || leRascunho()) usaRascunho();
+  if (publicado && !temRascunho()) grava();
+  desenha();
+}
+
+/* ===== Publicação pelo GitHub =====
+   A chave fica só no navegador de quem publica. Ela nunca entra no código nem nos arquivos. */
+let chaveMemoria = "";
+function leChave() { try { return localStorage.getItem(CHAVE + ":chave") || chaveMemoria; } catch { return chaveMemoria; } }
+function guardaChave(v) {
+  chaveMemoria = v;
+  try { v ? localStorage.setItem(CHAVE + ":chave", v) : localStorage.removeItem(CHAVE + ":chave"); } catch { /* vale até fechar a página */ }
+}
+class ErroGitHub extends Error { constructor(msg, status) { super(msg); this.status = status; } }
+async function github(caminho, opcoes = {}, chave = leChave()) {
+  let r;
+  try {
+    r = await fetch(`https://api.github.com/repos/${REPOSITORIO}/contents/${caminho}`, {
+      ...opcoes, cache: "no-store",
+      headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${chave}`, "X-GitHub-Api-Version": "2022-11-28" }
+    });
+  } catch { throw new ErroGitHub("Sem conexão com o GitHub. Confira a internet e tente de novo.", 0); }
+  if (r.ok) return r.json();
+  throw new ErroGitHub(
+    r.status === 401 ? "A chave venceu ou não é válida. Crie outra e cole aqui."
+    : r.status === 403 || r.status === 404 ? "A chave não tem permissão para publicar neste planner. Confira o repositório e a permissão Contents."
+    : r.status === 409 || r.status === 422 ? "A agenda mudou enquanto você publicava. Tente de novo."
+    : `O GitHub respondeu com o erro ${r.status}. Tente de novo em alguns minutos.`, r.status);
+}
+const leitor = { agenda: leAgenda, apresentadores: leApresentadores };
+async function baixaPublicado(chave) {
+  const partes = await Promise.all(["agenda", "apresentadores"].map(async k => {
+    const f = await github(`${ARQUIVOS[k]}?ref=${RAMO}`, {}, chave);
+    const bytes = Uint8Array.from(atob(f.content.replace(/\s/g, "")), c => c.charCodeAt(0));
+    let lido;
+    try { lido = leitor[k](JSON.parse(new TextDecoder().decode(bytes))); }
+    catch { lido = { itens: [], erros: ["o JSON tem um erro de escrita"] }; }
+    if (lido.erros.length) throw new ErroGitHub(`O arquivo ${ARQUIVOS[k]} publicado tem um erro: ${lido.erros[0]}. Corrija no GitHub antes de publicar.`, -1);
+    return [k, lido.itens, f.sha];
+  }));
+  return { dados: Object.fromEntries(partes.map(([k, v]) => [k, v])), sha: Object.fromEntries(partes.map(([k, , h]) => [k, h])) };
+}
+const emArquivo = lista => lista.length ? `[\n${lista.map(i => "  " + JSON.stringify(i)).join(",\n")}\n]\n` : "[]\n";
+function emBase64(t) { let b = ""; for (const c of new TextEncoder().encode(t)) b += String.fromCharCode(c); return btoa(b); }
+
+async function publicar() {
+  if (publicando) return;
+  if (!leChave()) return abre({ nome: "chave" });
+  if (!temRascunho()) return abre({ nome: "publicacao" });
+  publicando = true; desenhaAvisos();
+  const enviados = copia(dados); // o que for editado durante o envio fica para a próxima
+  try {
+    const atual = await baixaPublicado();
+    if (texto(atual.dados) !== base && texto(atual.dados) !== texto(enviados)) {
+      // Outra pessoa publicou antes: nada é sobrescrito sem escolha.
+      publicado = atual.dados;
+      recado("Outra pessoa publicou antes. Escolha qual versão vale.");
+      return;
+    }
+    for (const k of ["apresentadores", "agenda"]) {
+      if (texto(atual.dados[k]) === texto(enviados[k])) continue;
+      await github(ARQUIVOS[k], { method: "PUT", body: JSON.stringify({ message: `Atualiza ${k} pelo planner`, content: emBase64(emArquivo(enviados[k])), sha: atual.sha[k], branch: RAMO }) });
+      atual.dados[k] = enviados[k];
+      publicado = copia(atual.dados); base = texto(publicado);
+    }
+    publicado = enviados; base = texto(publicado);
+    recado("Publicado. A equipe vê em poucos minutos, ao recarregar o link.");
+  } catch (e) {
+    if (!(e instanceof ErroGitHub)) throw e;
+    if ([401, 403, 404].includes(e.status)) abre({ nome: "chave", erro: e.message });
+    else recado(e.message);
+  } finally { publicando = false; grava(); desenha(); }
+}
+
+/* ===== Consultas ===== */
+const corDe = nome => dados.apresentadores.find(p => p.nome === nome)?.cor || "#E4E4EA";
+const passaPessoa = i => i.tipo !== "live" || !filtro.pessoas.size || filtro.pessoas.has(i.apresentador || SEM);
+const passa = i => passaPessoa(i) && (!filtro.tipos.size || filtro.tipos.has(i.tipo));
+const itensDo = dia => dados.agenda.filter(i => i.data === dia && passa(i));
+const cuponsEntre = (de, ate) => dados.agenda.filter(i => i.tipo === "cupom" && i.data <= ate && i.validade >= de);
+const limites = () => [iso(new Date(mes.a, mes.m, 1)), iso(new Date(mes.a, mes.m + 1, 0))];
+function semanaAtual() {
+  const h = hoje(), ini = somaDias(h, -((paraData(h).getDay() - INICIO_SEMANA + 7) % 7));
+  return [ini, somaDias(ini, 6)];
+}
+const estiloItem = i => i.tipo === "live" ? `style="${pintura(corDe(i.apresentador))}"` : "";
+
+/* ===== Desenho da página ===== */
+function desenha() {
+  // Filtros de quem saiu do cadastro não podem ficar presos.
+  for (const p of filtro.pessoas) if (p !== SEM && !nomesLegenda().includes(p)) filtro.pessoas.delete(p);
+  if (!temSemApresentador()) filtro.pessoas.delete(SEM);
+  $("nomeMes").textContent = new Date(mes.a, mes.m, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  document.documentElement.style.setProperty("--mes", CORES_MES[mes.m]);
+  desenhaAbas(); desenhaAvisos(); desenhaResumo(); desenhaFiltros(); desenhaGrade(); desenhaLista(); desenhaCupons();
+}
+function desenhaAbas() {
+  const el = $("abas"), focado = document.activeElement?.dataset?.mes;
+  el.innerHTML = CORES_MES.map((_, m) => {
+    const d = new Date(mes.a, m, 1), nome = d.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
+    return `<button data-mes="${m}" ${m === mes.m ? 'aria-current="true"' : ""} aria-label="${d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}">${nome[0].toUpperCase() + nome.slice(1)}</button>`;
+  }).join("");
+  if (focado) el.children[focado].focus({ preventScroll: true });
+  const ativa = el.children[mes.m];
+  el.scrollLeft = ativa.offsetLeft - el.offsetLeft - (el.clientWidth - ativa.offsetWidth) / 2;
+}
+const temSemApresentador = () => dados.agenda.some(i => i.tipo === "live" && !i.apresentador);
+function nomesLegenda() {
+  const nomes = dados.apresentadores.map(p => p.nome);
+  dados.agenda.forEach(i => { if (i.apresentador && !nomes.includes(i.apresentador)) nomes.push(i.apresentador); });
+  return nomes;
+}
+
+function desenhaAvisos() {
+  let h = "";
+  if (errosLeitura[0] === "arquivo-local") {
+    h += `<div class="aviso"><p><b>Cópia aberta do computador.</b> Aqui a página não lê a agenda publicada. Use o link da equipe ou importe os arquivos JSON.</p><button class="btn" data-acao="importar">Importar arquivos</button></div>`;
+  } else if (errosLeitura.length) {
+    const resto = errosLeitura.length - 3;
+    h += `<div class="aviso erro" role="alert"><p><b>Parte da agenda publicada não foi lida.</b> ${errosLeitura.slice(0, 3).map(esc).join("; ")}${resto > 0 ? `; e mais ${resto}` : ""}.</p></div>`;
+  }
+  if (publicado && temRascunho() && base !== texto(publicado)) {
+    h += `<div class="aviso erro"><p><b>A agenda publicada mudou.</b> Você está vendo a sua versão local, que pode estar desatualizada.</p><button class="btn" data-acao="manter">Manter a minha</button><button class="btn forte" data-acao="descartar">Ver a publicada</button></div>`;
+  } else if (temRascunho() && (publicado || leRascunho())) {
+    h += `<div class="aviso"><p><b>Falta publicar.</b> As suas alterações estão só neste navegador até você clicar em Publicar.</p>${publicado && !publicando ? `<button class="btn simples" data-acao="descartar">Descartar alterações</button>` : ""}<button class="btn forte" data-acao="publicar" ${publicando ? "disabled" : ""}>${publicando ? "Publicando..." : "Publicar"}</button></div>`;
+  }
+  if (semGravar) h += `<div class="aviso erro" role="alert"><p><b>Este navegador não está salvando as alterações.</b> Publique ou exporte antes de fechar a página.</p></div>`;
+  if ($("avisos").innerHTML !== h) $("avisos").innerHTML = h;
+}
+
+function desenhaResumo() {
+  const [de, ate] = limites();
+  const doMes = dados.agenda.filter(i => i.data >= de && i.data <= ate);
+  const lives = doMes.filter(i => i.tipo === "live");
+  const promos = doMes.filter(i => i.tipo === "promocao").length;
+  const cupons = cuponsEntre(de, ate).length;
+  const linhas = nomesLegenda().map(n => [n, corDe(n), lives.filter(i => i.apresentador === n)]);
+  const sem = lives.filter(i => !i.apresentador);
+  if (sem.length) linhas.push(["Sem apresentador", "#E4E4EA", sem]);
+  const total = lives.reduce((s, i) => s + minutos(i), 0);
+  const faixa = linhas.map(([n, cor, l]) => {
+    const min = l.reduce((s, i) => s + minutos(i), 0);
+    return `<div style="${pintura(cor)};flex-grow:${total ? Math.max(min / total, .16) : 1}" title="${esc(n)}: ${duracao(min)}"><span>${esc(n)}</span><b>${duracao(min)}</b></div>`;
+  }).join("") || `<div class="vazia"><span>Cadastre os apresentadores para ver as horas.</span></div>`;
+  $("resumo").innerHTML = `<div class="cartao lives"><div class="total"><b>${lives.length}</b><span>${lives.length === 1 ? "live" : "lives"}</span></div>
+      <div class="horas"><p>Horas de live por apresentador, ${duracao(total)} no total</p><div class="faixa">${faixa}</div></div></div>
+    <div class="cartao promocao"><b>${promos}</b><span>${promos === 1 ? "promoção" : "promoções"}</span></div>
+    <div class="cartao cupom"><b>${cupons}</b><span>${cupons === 1 ? "cupom" : "cupons"}</span></div>`;
+}
+
+function desenhaFiltros() {
+  const pessoa = (v, nome, cor) => `<button class="filtro" style="${pintura(cor)}" data-pessoa="${esc(v)}" aria-pressed="${filtro.pessoas.has(v)}">${esc(nome)}</button>`;
+  const foco = document.activeElement?.dataset;
+  const p = foco?.pessoa, t = foco?.tipo;
+  $("filtros").innerHTML = `<div class="grupo"><span>Apresentadores</span>${nomesLegenda().map(n => pessoa(n, n, corDe(n))).join("")}${temSemApresentador() ? pessoa(SEM, "Sem apresentador", "#E4E4EA") : ""}</div>
+    <div class="grupo"><span>Mostrar</span>${Object.entries({ live: "Lives", promocao: "Promoções", cupom: "Cupons" }).map(([k, n]) => `<button class="filtro tipo ${k}" data-tipo="${k}" aria-pressed="${filtro.tipos.has(k)}">${n}</button>`).join("")}
+    ${filtro.pessoas.size || filtro.tipos.size ? `<button class="btn simples" data-acao="limpar">Limpar filtros</button>` : ""}</div>`;
+  // O redesenho troca os botões; devolve o foco a quem usa teclado.
+  const alvo = p !== undefined || t !== undefined ? [...$("filtros").querySelectorAll(".filtro")].find(b => p !== undefined ? b.dataset.pessoa === p : b.dataset.tipo === t) : null;
+  alvo?.focus({ preventScroll: true });
+}
+
+function desenhaGrade() {
+  const [de, ate] = limites(), h = hoje();
+  const antes = (paraData(de).getDay() - INICIO_SEMANA + 7) % 7;
+  const total = Math.ceil((antes + paraData(ate).getDate()) / 7) * 7;
+  const inicio = somaDias(de, -antes);
+  $("semana").innerHTML = Array.from({ length: 7 }, (_, i) => `<span>${formata(somaDias(inicio, i), { weekday: "short" }).replace(".", "")}</span>`).join("");
+  let html = "";
+  for (let n = 0; n < total; n++) {
+    const dia = somaDias(inicio, n), itens = itensDo(dia);
+    const ativos = !filtro.tipos.size || filtro.tipos.has("cupom") ? cuponsEntre(dia, dia).length : 0;
+    const visiveis = itens.length > 3 ? itens.slice(0, 2) : itens;
+    const rotulo = [dataLonga(dia), dia === h ? "hoje" : "", ...itens.map(i => descreve(i)), ativos ? plural(ativos, "cupom ativo", "cupons ativos") : ""].filter(Boolean).join(". ");
+    html += `<button class="dia${dia < de || dia > ate ? " fora" : ""}${dia === h ? " hoje" : ""}" data-dia="${dia}" aria-label="${esc(rotulo)}">
+      <span class="cab"><span class="num">${Number(dia.slice(8))}</span>${ativos ? `<span class="ativos" title="${plural(ativos, "cupom ativo", "cupons ativos")}">${icone("cupom")}${ativos}</span>` : ""}</span>
+      ${visiveis.map(chip).join("")}${itens.length > visiveis.length ? `<span class="mais">+${itens.length - visiveis.length}</span>` : ""}</button>`;
+  }
+  const focado = document.activeElement?.dataset?.dia;
+  $("grade").innerHTML = html;
+  if (focado) $("grade").querySelector(`[data-dia="${focado}"]`)?.focus({ preventScroll: true });
+}
+const descreve = i => i.tipo === "live" ? `Live das ${i.horaInicio} às ${i.horaFim}, ${i.apresentador || "sem apresentador"}: ${i.titulo}`
+  : i.tipo === "cupom" ? `Cupom ${i.codigo}: ${i.titulo}` : `Promoção: ${i.titulo}`;
+function chip(i) {
+  const linha1 = i.tipo === "live" ? `<b>${i.horaInicio}</b> ${esc(i.apresentador || "")}` : i.tipo === "cupom" ? `<b>${esc(i.codigo)}</b>` : `<b>Promoção</b>`;
+  return `<span class="item ${i.tipo}" ${estiloItem(i)} title="${esc(descreve(i))}"><span>${linha1}</span><span>${esc(i.titulo)}</span></span>`;
+}
+
+function linhaItem(i, botoes) {
+  const detalhe = i.tipo === "live" ? `${i.horaInicio} às ${i.horaFim}, ${esc(i.apresentador || "sem apresentador")}`
+    : i.tipo === "cupom" ? `Cupom <b>${esc(i.codigo)}</b>, de ${dataCurta(i.data)} a ${dataCurta(i.validade)}` : "Promoção";
+  return `<li class="linha ${i.tipo}" ${estiloItem(i)}><div><h3>${esc(i.titulo)}</h3><p>${detalhe}</p>${i.descricao ? `<p class="descricao">${esc(i.descricao)}</p>` : ""}
+    ${botoes ? `<div class="par" style="margin-top:8px"><button class="btn" data-editar="${esc(i.id)}" aria-label="Editar ${esc(i.titulo)}">Editar</button><button class="btn" data-excluir="${esc(i.id)}" aria-label="Excluir ${esc(i.titulo)}">Excluir</button></div>` : ""}</div></li>`;
+}
+
+function desenhaLista() {
+  const [de, ate] = limites(), h = hoje();
+  const atual = h >= de && h <= ate;
+  const itens = dados.agenda.filter(i => i.data >= (atual ? h : de) && i.data <= ate && passa(i));
+  const dias = [...new Set(itens.map(i => i.data))];
+  $("lista").innerHTML = `<h2>${atual ? "De hoje até o fim do mês" : "Dia a dia"}</h2>` + (dias.map(d =>
+    `<h3 class="data">${dataLonga(d)}</h3><ul class="pilha">${itens.filter(i => i.data === d).map(i => linhaItem(i)).join("")}</ul>`).join("")
+    || `<p class="vazio">Nada marcado. Toque em um dia para adicionar.</p>`);
+}
+
+function desenhaCupons() {
+  const [de, ate] = cupomPor === "semana" ? semanaAtual() : limites(), h = hoje();
+  const lista = cuponsEntre(de, ate).sort((a, b) => a.validade < b.validade ? -1 : 1);
+  const nomeMes = new Date(mes.a, mes.m, 1).toLocaleDateString("pt-BR", { month: "long" });
+  const estado = c => c.validade < h ? `Encerrado em ${dataCurta(c.validade)}` : c.data > h ? `Vale de ${dataCurta(c.data)} a ${dataCurta(c.validade)}`
+    : c.validade === h ? "Ativo, termina hoje" : `Ativo até ${dataCurta(c.validade)}`;
+  $("cupons").innerHTML = `<h2>Cupons</h2>
+    <div class="alterna"><button data-cupons="semana" aria-pressed="${cupomPor === "semana"}">Esta semana</button><button data-cupons="mes" aria-pressed="${cupomPor === "mes"}">Em ${nomeMes}</button></div>
+    ${lista.length ? `<ul>${lista.map(c => `<li class="ticket"><button class="codigo" data-copiar="${esc(c.codigo)}" aria-label="Copiar o código ${esc(c.codigo)}">${esc(c.codigo)}${icone("copiar")}</button>
+      <h3>${esc(c.titulo)}</h3><p class="estado">${estado(c)}</p>${c.descricao ? `<p class="descricao">${esc(c.descricao)}</p>` : ""}</li>`).join("")}</ul>`
+    : `<p class="vazio">Nenhum cupom ${cupomPor === "semana" ? "ativo nesta semana" : "neste mês"}.</p>`}`;
+}
+
+/* ===== Janelas ===== */
+const janela = $("janela");
+let tela = null; // { nome, ... }
+function abre(t) { tela = t; redesenhaJanela(); if (!janela.open) janela.showModal(); janela.scrollTop = 0; }
+function redesenhaJanela() {
+  if (!tela) return;
+  const [titulo, corpo] = ({ dia: telaDia, form: telaForm, apresentadores: telaApresentadores, exportar: telaExportar, chave: telaChave, publicacao: telaPublicacao, erro: telaErro })[tela.nome]();
+  $("conteudo").innerHTML = `<div class="janela-cab"><h2 id="tituloJanela" tabindex="-1">${titulo}</h2><button class="btn icone simples" data-acao="fechar" aria-label="Fechar">${icone("x")}</button></div>${corpo}`;
+}
+janela.addEventListener("close", () => { tela = null; });
+let pressionouFora = false;
+janela.addEventListener("pointerdown", e => { pressionouFora = e.target === janela; });
+janela.addEventListener("click", e => { if (e.target === janela && pressionouFora && tela?.nome !== "form") janela.close(); });
+
+function telaDia() {
+  const d = tela.dia;
+  const itens = dados.agenda.filter(i => i.data === d);
+  const emVigor = cuponsEntre(d, d).filter(c => c.data !== d);
+  return [dataLonga(d), `${itens.length ? `<ul class="pilha">${itens.map(i => linhaItem(i, true)).join("")}</ul>` : `<p class="vazio">Nada marcado neste dia.</p>`}
+    ${emVigor.length ? `<h3 class="sub">Cupons que seguem ativos</h3><ul class="pilha">${emVigor.map(i => linhaItem(i, true)).join("")}</ul>` : ""}
+    <h3 class="sub">Adicionar</h3><div class="par">${Object.entries(TIPOS).map(([k, n]) => `<button class="btn" data-novo="${k}">${n}</button>`).join("")}</div>`];
+}
+
+function telaForm() {
+  const v = tela.valores, t = v.tipo;
+  const campo = (nome, rotulo, tipo, extra = "", classe = "", ajuda = "") =>
+    `<label class="campo ${classe}"><span>${rotulo}</span><input name="${nome}" type="${tipo}" value="${esc(v[nome])}" ${extra}>${ajuda}</label>`;
+  const nomes = nomesLegenda();
+  const especificos = t === "live" ? campo("horaInicio", "Início", "time", "required") + campo("horaFim", "Fim", "time", "required") +
+      `<p class="dica largo" id="dicaHora" style="grid-column:1/-1" aria-live="polite"></p>
+      <fieldset class="campo largo"><legend>Apresentador</legend><div class="opcoes">${[...nomes, ""].map(n =>
+        `<label><input type="radio" name="apresentador" value="${esc(n)}" ${(v.apresentador || "") === n ? "checked" : ""}><span style="${pintura(n ? corDe(n) : "#E4E4EA")}">${esc(n || "Sem apresentador")}</span></label>`).join("")}</div></fieldset>`
+    : t === "cupom" ? campo("validade", "Válido até", "date", "required") : "";
+  const dica = { live: "Tema, produtos e avisos para o apresentador", promocao: "Oferta, produtos e regras", cupom: "Desconto e regras de uso" }[t];
+  return [tela.id ? `Editar ${TIPOS[t].toLowerCase()}` : t === "promocao" || t === "live" ? `Nova ${TIPOS[t].toLowerCase()}` : "Novo cupom",
+    `<form id="form" novalidate><div class="campos">
+      <fieldset class="campo largo"><legend>Tipo</legend><div class="opcoes">${Object.entries(TIPOS).map(([k, n]) => `<label><input type="radio" name="tipo" value="${k}" ${k === t ? "checked" : ""}><span>${n}</span></label>`).join("")}</div></fieldset>
+      ${campo("titulo", "Título", "text", `required maxlength="120" autocomplete="off"`, "largo")}
+      ${t === "cupom" ? campo("codigo", "Código", "text", `required maxlength="60" autocapitalize="characters" autocomplete="off"`, "largo") : ""}
+      ${campo("data", t === "cupom" ? "Válido a partir de" : "Data", "date", "required", t === "cupom" ? "" : "largo")}
+      ${especificos}
+      <label class="campo largo"><span>Descrição (opcional)</span><textarea name="descricao" maxlength="600" placeholder="${dica}">${esc(v.descricao)}</textarea></label>
+      <p class="msg-erro" id="erroForm" role="alert"></p></div>
+      <div class="botoes" style="margin-top:8px"><button class="btn forte">Salvar</button><button type="button" class="btn" data-acao="voltar">Cancelar</button></div></form>`];
+}
+function abreForm(tipo, item) {
+  abre({ nome: "form", id: item?.id, dia: tela?.dia || item?.data, valores: item ? { ...item } : { tipo, titulo: "", data: tela.dia, validade: tela.dia, horaInicio: "19:00", horaFim: "20:00" } });
+  $("form").elements.titulo.focus();
+  dicaHora();
+}
+function dicaHora() {
+  const f = $("form"), el = $("dicaHora");
+  if (!f || !el) return;
+  const a = f.elements.horaInicio.value, b = f.elements.horaFim.value;
+  el.textContent = !a || !b || a === b ? "" : `Duração de ${duracao(minutos({ horaInicio: a, horaFim: b }))}${b < a ? ", termina no dia seguinte" : ""}.`;
+}
+
+function telaApresentadores() {
+  const sugestao = tela.sugestao = sugereCor(dados.apresentadores);
+  return ["Apresentadores", `<p class="dica" style="margin-bottom:14px">Clique na cor para trocar. Ela muda em todas as lives da pessoa.</p>
+    <ul class="pilha">${dados.apresentadores.map((p, i) => `<li class="pessoa"><input type="color" value="${p.cor}" data-cor="${i}" aria-label="Cor de ${esc(p.nome)}"><input type="text" value="${esc(p.nome)}" data-nome="${i}" maxlength="60" autocomplete="off" aria-label="Nome do apresentador"><button class="btn simples" data-remover="${i}" aria-label="Excluir ${esc(p.nome)}">Excluir</button></li>`).join("")}</ul>
+    <form id="novaPessoa"><h3 class="sub">Novo apresentador</h3><div class="pessoa"><input type="color" name="cor" value="${sugestao}" aria-label="Cor sugerida, clique para trocar"><input type="text" name="nome" maxlength="60" placeholder="Nome" autocomplete="off" aria-label="Nome"><button class="btn forte">Adicionar</button></div></form>
+    <p class="msg-erro" id="erroPessoa" role="alert" style="margin-top:10px"></p>`];
+}
+
+function telaExportar() {
+  const linha = (k, desc) => `<div class="arquivo"><div><b>${k}.json</b><p>${desc}</p></div><button class="btn" data-baixar="${k}">Baixar</button></div>`;
+  return ["Exportar", `<p style="margin-bottom:14px">Baixe uma cópia de segurança do que está na sua tela. Para a equipe ver as mudanças, use Publicar.</p>
+    ${linha("agenda", "Lives, promoções e cupons")}${linha("apresentadores", "Nomes e cores")}`];
+}
+function telaChave() {
+  return ["Ativar a publicação", `<p>Só quem monta a agenda precisa disto, uma vez em cada navegador. Os apresentadores só abrem o link.</p>
+    <ol class="passos">
+      <li><a href="${LINK_CHAVE}" target="_blank" rel="noopener">Crie a chave no GitHub</a>. O nome e a permissão já vêm preenchidos.</li>
+      <li>Em <b>Repository access</b> (acesso ao repositório), marque <b>Only select repositories</b> (somente repositórios selecionados) e escolha <b>${esc(REPOSITORIO.split("/")[1])}</b>.</li>
+      <li>Clique em <b>Generate token</b> (gerar token), copie a chave e cole aqui.</li>
+    </ol>
+    <form id="formChave"><label class="campo"><span>Chave</span><input type="password" name="chave" autocomplete="off" spellcheck="false"></label>
+    <p class="msg-erro" id="erroChave" role="alert" style="margin-top:8px">${esc(tela.erro)}</p>
+    <p class="dica" style="margin-top:8px">A chave fica guardada só neste navegador. Não use em computador compartilhado e não mande para ninguém.</p>
+    <div class="botoes"><button class="btn forte">Salvar chave</button></div></form>`];
+}
+const telaPublicacao = () => ["Publicação", `<p>Tudo o que está na tela já foi publicado. Quando você incluir ou mudar algo, clique em Publicar de novo.</p>
+  <div class="botoes"><button class="btn" data-acao="esqueceChave">Remover a chave deste navegador</button></div>`];
+const telaErro = () => ["Nada foi importado", `<p>Corrija o arquivo e importe de novo.</p><ul class="pilha" style="margin-top:12px">${tela.erros.slice(0, 8).map(e => `<li>${esc(e)}</li>`).join("")}${tela.erros.length > 8 ? `<li>E mais ${tela.erros.length - 8}.</li>` : ""}</ul>`];
+
+/* ===== Recado com desfazer ===== */
+let tempoRecado, acaoDesfazer;
+function recado(msg, desfazer) {
+  const el = $("recado");
+  clearTimeout(tempoRecado);
+  acaoDesfazer = desfazer;
+  el.innerHTML = `<span>${esc(msg)}</span>${desfazer ? `<button data-acao="desfazer">Desfazer</button>` : ""}`;
+  // Dentro da janela modal o botão continua clicável; o popover o mantém por cima.
+  (janela.open ? janela : document.body).append(el);
+  if (el.showPopover) { if (el.matches(":popover-open")) el.hidePopover(); el.showPopover(); } else el.classList.add("aberto");
+  tempoRecado = setTimeout(fechaRecado, desfazer ? 8000 : 3500);
+}
+function fechaRecado() {
+  const el = $("recado");
+  if (el.hidePopover) { if (el.matches(":popover-open")) el.hidePopover(); } else el.classList.remove("aberto");
+}
+
+/* ===== Exportar e importar ===== */
+function baixar(k) {
+  const url = URL.createObjectURL(new Blob([emArquivo(dados[k])], { type: "application/json" }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: `${k}.json` });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+async function importar(arquivos) {
+  const novo = {}, erros = [];
+  for (const f of arquivos) {
+    let bruto;
+    try { bruto = JSON.parse((await f.text()).replace(/^\uFEFF/, "")); }
+    catch { erros.push(`${f.name}: o JSON tem um erro de escrita, como vírgula ou aspas faltando`); continue; }
+    const lista = Array.isArray(bruto) ? bruto : null;
+    if (!lista) { erros.push(`${f.name}: o arquivo precisa ser uma lista entre colchetes [ ]`); continue; }
+    const ehPessoas = lista.length ? lista.every(x => x && typeof x === "object" && "nome" in x && !("tipo" in x)) : /apresentador/i.test(f.name);
+    const k = ehPessoas ? "apresentadores" : "agenda";
+    if (novo[k]) { erros.push(`${f.name}: escolha só um arquivo de ${k}`); continue; }
+    const r = ehPessoas ? leApresentadores(lista) : leAgenda(lista);
+    erros.push(...r.erros.map(e => `${f.name}, ${e}`));
+    novo[k] = r.itens;
+  }
+  if (erros.length) return abre({ nome: "erro", erros });
+  const partes = [];
+  if (novo.agenda) partes.push(`agenda com ${plural(novo.agenda.length, "item", "itens")}`);
+  if (novo.apresentadores) partes.push(plural(novo.apresentadores.length, "apresentador", "apresentadores"));
+  altera(d => {
+    Object.assign(d, novo);
+    // Nome novo na agenda entra no cadastro com uma cor livre.
+    d.agenda.forEach(i => { if (i.apresentador && !d.apresentadores.some(p => p.nome === i.apresentador)) d.apresentadores.push({ nome: i.apresentador, cor: sugereCor(d.apresentadores) }); });
+  }, `Importado: ${partes.join(" e ")}.`);
+}
+
+/* ===== Eventos ===== */
+function mudaMes(n) { const d = new Date(mes.a, mes.m + n, 1); mes = { a: d.getFullYear(), m: d.getMonth() }; desenha(); }
+const alterna = (conj, v) => { conj.has(v) ? conj.delete(v) : conj.add(v); desenha(); };
+const acoes = {
+  anterior: () => mudaMes(-1),
+  proximo: () => mudaMes(1),
+  hoje: () => { const d = new Date(); mes = { a: d.getFullYear(), m: d.getMonth() }; desenha(); },
+  limpar: () => { filtro.pessoas.clear(); filtro.tipos.clear(); desenha(); },
+  apresentadores: () => abre({ nome: "apresentadores" }),
+  exportar: () => abre({ nome: "exportar" }),
+  publicar,
+  esqueceChave: () => { guardaChave(""); janela.close(); recado("Chave removida deste navegador."); },
+  importar: () => $("arquivo").click(),
+  fechar: () => janela.close(),
+  voltar: () => abre({ nome: "dia", dia: tela.dia }),
+  manter: () => { base = texto(publicado); grava(); desenha(); },
+  descartar: () => altera(d => Object.assign(d, copia(publicado)), "Alterações descartadas."),
+  desfazer: () => { const f = acaoDesfazer; fechaRecado(); f?.(); }
+};
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const d = b.dataset;
+  if (d.acao) acoes[d.acao]();
+  else if (d.mes) { mes.m = Number(d.mes); desenha(); }
+  else if (d.dia) abre({ nome: "dia", dia: d.dia });
+  else if (d.pessoa !== undefined) alterna(filtro.pessoas, d.pessoa);
+  else if (d.tipo) alterna(filtro.tipos, d.tipo);
+  else if (d.cupons) { cupomPor = d.cupons; desenhaCupons(); $("cupons").querySelector(`[data-cupons="${cupomPor}"]`).focus(); }
+  else if (d.novo) abreForm(d.novo);
+  else if (d.editar !== undefined) abreForm(null, dados.agenda.find(i => i.id === d.editar));
+  else if (d.excluir !== undefined) {
+    const item = dados.agenda.find(i => i.id === d.excluir);
+    altera(s => { s.agenda = s.agenda.filter(i => i !== item); }, `"${item.titulo}" excluído.`);
+    redesenhaJanela(); $("tituloJanela").focus();
+  }
+  else if (d.baixar) baixar(d.baixar);
+  else if (d.remover !== undefined) removePessoa(Number(d.remover));
+  else if (d.copiar !== undefined) {
+    try { await navigator.clipboard.writeText(d.copiar); recado(`Código ${d.copiar} copiado.`); }
+    catch { recado("O navegador não deixou copiar. Selecione o código e copie."); }
+  }
+});
+async function salvaChave(form) {
+  const chave = form.elements.chave.value.trim(), botao = form.querySelector("button");
+  const erro = t => { $("erroChave").textContent = t; };
+  if (!/^[\w-]{20,}$/.test(chave)) return erro("Cole a chave inteira. Ela começa com github_pat_.");
+  botao.disabled = true; erro("");
+  try { await baixaPublicado(chave); }
+  catch (e) { botao.disabled = false; return erro(e.message); }
+  guardaChave(chave);
+  janela.close();
+  if (temRascunho()) publicar(); else recado("Publicação ativada neste navegador.");
+}
+function removePessoa(i) {
+  const p = dados.apresentadores[i];
+  const n = dados.agenda.filter(x => x.apresentador === p.nome).length;
+  altera(s => { s.apresentadores.splice(i, 1); s.agenda.forEach(x => { if (x.apresentador === p.nome) delete x.apresentador; }); },
+    `${p.nome} excluído do cadastro.${n ? ` ${plural(n, "live ficou", "lives ficaram")} sem apresentador.` : ""}`);
+  redesenhaJanela(); $("tituloJanela").focus();
+}
+
+$("grade").addEventListener("keydown", e => {
+  const passo = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+  const dias = [...$("grade").children], i = dias.indexOf(document.activeElement);
+  if (passo && dias[i + passo]) { e.preventDefault(); dias[i + passo].focus(); }
+});
+
+janela.addEventListener("input", e => {
+  const t = e.target;
+  if (tela?.nome === "form") {
+    $("erroForm").textContent = "";
+    if (t.name === "horaInicio" || t.name === "horaFim") dicaHora();
+  } else if (t.dataset.cor !== undefined) {
+    dados.apresentadores[t.dataset.cor].cor = t.value.toUpperCase();
+    grava(); desenha();
+  }
+});
+janela.addEventListener("change", e => {
+  const t = e.target;
+  if (tela?.nome === "form" && t.name === "tipo") {
+    // Troca os campos sem perder o que já foi preenchido.
+    Object.assign(tela.valores, Object.fromEntries(new FormData($("form"))));
+    const v = tela.valores;
+    v.horaInicio ||= "19:00"; v.horaFim ||= "20:00"; v.validade ||= v.data;
+    redesenhaJanela(); dicaHora();
+    $("form").querySelector('[name="tipo"]:checked').focus();
+  } else if (t.dataset.nome !== undefined) {
+    const i = Number(t.dataset.nome), p = dados.apresentadores[i], nome = t.value.trim();
+    const erro = nomeInvalido(nome, i);
+    $("erroPessoa").textContent = erro;
+    if (erro) { t.value = p.nome; return; }
+    if (nome === p.nome) return;
+    altera(s => { s.agenda.forEach(x => { if (x.apresentador === p.nome) x.apresentador = nome; }); s.apresentadores[i].nome = nome; }, `Nome trocado para ${nome}.`);
+  } else if (t.dataset.cor !== undefined) {
+    // Atualiza a cor sugerida, a menos que a pessoa já tenha escolhido outra.
+    const campo = $("novaPessoa").elements.cor;
+    if (campo.value.toUpperCase() === tela.sugestao) campo.value = tela.sugestao = sugereCor(dados.apresentadores);
+  }
+});
+const nomeInvalido = (nome, i) => !nome ? "Escreva o nome do apresentador."
+  : dados.apresentadores.some((p, n) => n !== i && mesmoNome(p.nome, nome)) ? `Já existe um apresentador chamado ${nome}.` : "";
+
+janela.addEventListener("submit", e => {
+  e.preventDefault();
+  if (e.target.id === "novaPessoa") {
+    const f = e.target.elements, nome = f.nome.value.trim(), erro = nomeInvalido(nome, -1);
+    if (erro) { $("erroPessoa").textContent = erro; f.nome.focus(); return; }
+    altera(s => s.apresentadores.push({ nome, cor: f.cor.value.toUpperCase() }), `${nome} adicionado.`);
+    redesenhaJanela(); $("novaPessoa").elements.nome.focus();
+    return;
+  }
+  if (e.target.id === "formChave") return salvaChave(e.target);
+  const f = e.target.elements;
+  const v = Object.fromEntries(new FormData(e.target));
+  const falta = (nome, msg) => { $("erroForm").textContent = msg; f[nome].focus(); };
+  if (!v.titulo.trim()) return falta("titulo", "Escreva o título.");
+  if (!dataValida(v.data)) return falta("data", "Escolha a data.");
+  if (v.tipo === "live") {
+    if (!horaValida(v.horaInicio)) return falta("horaInicio", "Informe o horário de início.");
+    if (!horaValida(v.horaFim)) return falta("horaFim", "Informe o horário de fim.");
+    if (v.horaInicio === v.horaFim) return falta("horaFim", "O fim precisa ser diferente do início.");
+  }
+  if (v.tipo === "cupom") {
+    if (!v.codigo.trim()) return falta("codigo", "Escreva o código do cupom.");
+    if (!dataValida(v.validade)) return falta("validade", "Escolha até quando o cupom vale.");
+    if (v.validade < v.data) return falta("validade", "A validade precisa ser igual ou depois do início.");
+  }
+  const id = tela.id || novoId();
+  const item = leAgenda([{ ...v, id }]).itens[0];
+  altera(s => { s.agenda = s.agenda.filter(i => i.id !== id); s.agenda.push(item); }, `${TIPOS[item.tipo]} ${item.tipo === "cupom" ? "salvo" : "salva"}.`);
+  abre({ nome: "dia", dia: item.data });
+  $("tituloJanela").focus();
+});
+
+$("arquivo").addEventListener("change", async e => { const fs = [...e.target.files]; e.target.value = ""; if (fs.length) await importar(fs); });
+
+// Mantém iguais duas abas abertas no mesmo navegador.
+window.addEventListener("storage", e => { if (e.key === CHAVE && e.newValue === null) { publicado = null; errosLeitura = []; carrega(); } else if (e.key === CHAVE || e.key === null) { usaRascunho(); desenha(); if (tela && tela.nome !== "form") redesenhaJanela(); } });
+// Vira o dia se a página ficar aberta.
+let diaVisto = hoje();
+document.addEventListener("visibilitychange", () => { if (!document.hidden && hoje() !== diaVisto) { diaVisto = hoje(); desenha(); } });
+
+carrega();
+</script>
+</body>
+</html>
