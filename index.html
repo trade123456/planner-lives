@@ -35,7 +35,7 @@ button { cursor: pointer; }
 svg.i { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.pagina { max-width: 1440px; margin: 0 auto; padding: 20px 28px 56px; }
+.pagina { max-width: 1900px; margin: 0 auto; padding: 12px 20px 40px; }
 
 /* Botões */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 7px 15px; border: 1px solid var(--linha); border-radius: 8px; background: var(--papel); font-weight: 600; white-space: nowrap; }
@@ -47,85 +47,77 @@ svg.i { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; s
 .btn.icone { width: 40px; padding: 0; font-size: 19px; }
 
 /* Topo */
-.topo { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 18px; }
-.marca { font: 600 24px/1.2 var(--texto); }
+.topo { display: flex; align-items: center; justify-content: space-between; gap: 4px 20px; flex-wrap: wrap; margin-bottom: 10px; }
+.marca { font: 600 21px/1.2 var(--texto); }
 .acoes { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* Avisos */
-.aviso { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 14px; padding: 10px 12px 10px 16px; border-radius: 12px; background: var(--acento-claro); }
+.aviso { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 10px; padding: 5px 6px 5px 14px; border-radius: 10px; background: var(--acento-claro); }
 .aviso p { flex: 1 1 300px; }
 .aviso.erro { background: #fde4ea; color: #6d0b2a; }
 .aviso .btn { min-height: 36px; }
 .aviso .btn.simples:hover { background: rgba(255, 255, 255, .7); }
 
 /* Abas dos meses e folha */
-.abas { display: flex; margin-bottom: 14px; border-bottom: 1px solid var(--linha); overflow-x: auto; scrollbar-width: thin; }
-.abas button { flex: none; min-height: 42px; padding: 8px 14px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--tinta-2); font-weight: 600; }
+.abas { display: flex; min-width: 0; margin-right: auto; overflow-x: auto; scrollbar-width: none; }
+.abas button { flex: none; min-height: 42px; padding: 8px 11px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--tinta-2); font-weight: 600; }
 .abas button:hover { color: var(--tinta); }
 .abas button:focus-visible { outline-offset: -3px; }
 .abas button[aria-current] { border-bottom-color: var(--mes); color: var(--tinta); font-weight: 700; }
-.folha { padding: 14px 18px 20px; border: 1px solid var(--linha); border-top: 4px solid var(--mes); border-radius: 12px; background: var(--papel); box-shadow: 0 8px 26px rgba(31, 41, 51, .06); }
+.folha { padding: 10px 14px 16px; border: 1px solid var(--linha); border-top: 4px solid var(--mes); border-radius: 12px; background: var(--papel); box-shadow: 0 8px 26px rgba(31, 41, 51, .06); }
 
 /* Mês e resumo */
-.mes { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-.mes h1 { font-size: 30px; margin-right: auto; }
+.mes { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 22px; margin-bottom: 10px; }
+.mes h1 { font-size: 27px; }
 .mes h1::first-letter { text-transform: uppercase; }
-.resumo { display: grid; grid-template-columns: minmax(0, 1fr) 150px 150px; gap: 10px; margin-bottom: 14px; }
-.cartao { padding: 12px 14px; border-radius: 8px; box-shadow: 0 2px 6px rgba(31, 41, 51, .07); }
-.cartao > b, .total b { display: block; font-size: 32px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.cartao.lives { display: flex; align-items: center; gap: 26px; background: #e9edf2; }
-.cartao.promocao { background: var(--promo); }
-.cartao.cupom { border: 1.5px dashed var(--cupom-borda); }
-.horas { flex: 1; min-width: 0; }
-.horas > p { margin-bottom: 6px; }
-.faixa { display: flex; gap: 4px; }
-.faixa div { flex: 1 1 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; min-height: 36px; padding: 4px 10px; border-radius: 6px; }
-.faixa span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.faixa .vazia { background: var(--papel); }
+.navega { display: flex; gap: 6px; margin-left: auto; }
 
 /* Legenda e filtros */
-.filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; margin-bottom: 16px; }
+.filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
 .grupo { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
 .grupo > span { color: var(--tinta-2); margin-right: 3px; }
 .filtro { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 4px 13px; border: 1px solid var(--borda, var(--linha)); border-radius: 8px; font-weight: 600; }
+.filtro span { font-weight: 400; font-variant-numeric: tabular-nums; }
 .filtro.tipo { background: #e9edf2; border-color: #7c8894; }
 .filtro.tipo.promocao { background: var(--promo); border-color: var(--promo-borda); }
 .filtro.tipo.cupom { background: var(--papel); border: 1.5px dashed var(--cupom-borda); }
 .filtro[aria-pressed="true"] { border: 1px solid var(--tinta) !important; box-shadow: 0 0 0 2px var(--tinta); }
 
 /* Calendário */
-.corpo { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 20px; align-items: start; }
-.calendario { border: 1px solid var(--linha); border-radius: 8px; background: var(--papel); overflow: hidden; }
+.corpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.calendario { display: flex; flex-direction: column; border: 1px solid var(--linha); border-radius: 8px; background: var(--papel); overflow: hidden; }
 .semana, .grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.grade { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); } /* semanas sempre da mesma altura */
 .semana { background: var(--mes); }
-.semana span { padding: 7px 0; text-align: center; font-weight: 700; font-size: 14px; }
+.semana span { padding: 4px 0; text-align: center; font-weight: 700; font-size: 14px; }
 .semana span::first-letter { text-transform: uppercase; }
-.dia { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 4px; min-height: 122px; min-width: 0; padding: 7px; border: 0; border-top: 1px solid var(--linha); border-right: 1px solid var(--linha); background: var(--papel); text-align: left; }
+.dia { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 3px; min-height: 0; min-width: 0; overflow: hidden; padding: 4px 6px; border: 0; border-top: 1px solid var(--linha); border-right: 1px solid var(--linha); background: var(--papel); text-align: left; }
 .dia:nth-child(7n) { border-right: 0; }
 .dia:hover { background: #f3f5f8; }
 .dia:focus-visible { outline-offset: -3px; }
 .dia.fora { background: #f8f8fa; }
 .dia.fora .num { color: #66727f; font-weight: 400; }
-.cab { display: flex; align-items: center; justify-content: space-between; min-height: 27px; }
-.num { display: grid; place-items: center; min-width: 27px; height: 27px; border-radius: 8px; font: 700 15px/1 var(--texto); }
+.cab { display: flex; align-items: center; justify-content: space-between; flex: none; min-height: 24px; }
+.num { display: grid; place-items: center; min-width: 24px; height: 24px; border-radius: 7px; font: 700 15px/1 var(--texto); }
 .hoje .num { background: var(--acento); color: #fff !important; }
-.item { display: block; min-width: 0; padding: 4px 6px; border-left: 4px solid var(--borda, var(--promo-borda)); border-radius: 6px; font-size: 13px; line-height: 1.28; }
-.item > span { display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.item { flex: none; display: block; min-width: 0; height: 22px; padding: 0 7px; border-left: 4px solid var(--borda, var(--promo-borda)); border-radius: 5px; font-size: 13px; line-height: 22px; }
+.item > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item.dupla { height: 42px; padding: 3px 7px; line-height: 18px; }
 .item b { font-weight: 700; }
-.item .canal { font-weight: 600; }
 .linha { border-left: 4px solid var(--borda, var(--promo-borda)); }
 .item.promocao, .linha.promocao { background: var(--promo); border-left-color: var(--promo-borda); }
 .item.cupom, .linha.cupom { background: var(--cupom); border: 1.5px dashed var(--cupom-borda); }
-.mais { padding-left: 7px; font-size: 13px; font-weight: 600; color: var(--tinta-2); }
+.item.cupom { line-height: 19px; }
+.item.cupom.dupla { padding: 2px 7px; line-height: 17px; }
+.mais { padding: 0 7px; border-radius: 6px; background: var(--acento-claro); font-size: 12.5px; font-weight: 600; line-height: 20px; white-space: nowrap; }
 
 /* Cupons ativos */
 .lateral { padding: 14px; border: 1px solid var(--linha); border-radius: 8px; background: var(--papel); box-shadow: 0 2px 6px rgba(31, 41, 51, .07); }
 .lateral h2, .lista h2 { font-size: 19px; }
-.alterna { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin: 12px 0 14px; padding: 3px; border-radius: 11px; background: var(--fundo); }
+.alterna { max-width: 290px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin: 12px 0 14px; padding: 3px; border-radius: 11px; background: var(--fundo); }
 .alterna button { min-height: 34px; border: 0; border-radius: 8px; background: transparent; font-weight: 600; }
 .alterna button[aria-pressed="true"] { background: var(--papel); box-shadow: 0 1px 4px rgba(31, 41, 51, .18); }
-.ticket { padding: 12px 0; border-top: 1px dashed #b6bfc8; }
-.ticket:first-child { border-top: 0; padding-top: 0; }
+.tickets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 16px 24px; }
 .codigo { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 40px; margin-bottom: 7px; padding: 5px 12px; border: 1.5px dashed var(--cupom-borda); border-radius: 9px; background: var(--fundo); font: 700 18px/1.2 var(--texto); letter-spacing: .02em; overflow-wrap: anywhere; text-align: left; }
 .codigo:hover { background: var(--acento-claro); }
 .ticket h3 { font: 600 16px/1.3 var(--texto); overflow-wrap: anywhere; }
@@ -181,34 +173,31 @@ button:disabled { opacity: .6; cursor: default; }
 .recado:popover-open, .recado.aberto { display: flex; }
 .recado button { min-height: 36px; padding: 4px 12px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, .16); color: #fff; font-weight: 600; }
 
-@media (max-width: 1100px) {
-  .corpo { grid-template-columns: minmax(0, 1fr); }
-  .lateral { order: 1; }
-  .lista { order: 2; }
+@media (max-width: 1320px) {
+  .topo .abas { order: 1; flex-basis: 100%; }
 }
 @media (max-width: 700px) {
+  .lateral { order: 1; }
+  .lista { order: 2; }
   .pagina { padding: 14px 12px 40px; }
   .topo { margin-bottom: 14px; }
   .acoes { width: 100%; }
   .acoes .btn { flex: 1 1 auto; padding: 7px 10px; }
-  .mes h1 { flex: 1 0 100%; }
-  .mes .btn.hoje-btn { flex: 1; }
+  .mes h1 { flex: 1 0 auto; }
+  .navega { order: 1; }
+  .mes .filtros { order: 2; flex-basis: 100%; }
   .folha { padding: 12px 8px 14px; }
-  .resumo { grid-template-columns: 1fr 1fr; }
-  .cartao.lives { grid-column: 1 / -1; flex-direction: column; align-items: stretch; gap: 10px; }
-  .total { display: flex; align-items: baseline; gap: 8px; }
-  .faixa { flex-direction: column; }
-  .faixa div { flex: none !important; min-height: 34px; }
   .filtros { gap: 12px; }
   .filtro { min-height: 40px; }
   .grupo > span { flex-basis: 100%; }
   .semana span { font-size: 13px; }
-  .dia { min-height: 66px; padding: 4px; gap: 3px; }
+  .grade { grid-auto-rows: auto; }
+  .dia { min-height: 70px; padding: 4px; gap: 3px; }
   .cab { justify-content: center; }
   .item > span { display: none; }
-  .item { height: 10px; padding: 0; border-radius: 3px; }
+  .item, .item.dupla { height: 10px; padding: 0; border-radius: 3px; }
   .item.cupom { border-width: 1.5px; }
-  .mais { padding: 0; text-align: center; line-height: 1; }
+  .mais { padding: 0 2px; font-size: 11px; line-height: 16px; }
   .lista { display: block; }
   .lista h2 { margin-bottom: 12px; }
   .lista h3.data { margin: 14px 0 6px; font: 600 15px/1.3 var(--texto); color: var(--tinta-2); }
@@ -229,6 +218,7 @@ button:disabled { opacity: .6; cursor: default; }
 <div class="pagina">
   <header class="topo">
     <div class="marca">Planner das lives</div>
+    <nav class="abas" id="abas" aria-label="Meses"></nav>
     <div class="acoes">
       <button class="btn" data-acao="apresentadores">Apresentadores</button>
       <button class="btn" data-acao="importar">Importar</button>
@@ -239,19 +229,18 @@ button:disabled { opacity: .6; cursor: default; }
 
   <div id="avisos" aria-live="polite"></div>
 
-  <nav class="abas" id="abas" aria-label="Meses"></nav>
-
   <main class="folha" id="folha">
     <div class="mes">
       <h1 id="nomeMes" aria-live="polite"></h1>
-      <button class="btn icone" data-acao="anterior" aria-label="Mês anterior"><svg class="i"><use href="#i-esq"/></svg></button>
-      <button class="btn hoje-btn" data-acao="hoje">Hoje</button>
-      <button class="btn icone" data-acao="proximo" aria-label="Próximo mês"><svg class="i"><use href="#i-dir"/></svg></button>
+      <section class="filtros" id="filtros" aria-label="Resumo do mês, legenda e filtros"></section>
+      <div class="navega">
+        <button class="btn icone" data-acao="anterior" aria-label="Mês anterior"><svg class="i"><use href="#i-esq"/></svg></button>
+        <button class="btn hoje-btn" data-acao="hoje">Hoje</button>
+        <button class="btn icone" data-acao="proximo" aria-label="Próximo mês"><svg class="i"><use href="#i-dir"/></svg></button>
+      </div>
     </div>
-    <section class="resumo" id="resumo" aria-label="Resumo do mês"></section>
-    <section class="filtros" id="filtros" aria-label="Legenda e filtros"></section>
     <div class="corpo">
-      <section class="calendario" aria-label="Calendário">
+      <section class="calendario" id="calendario" aria-label="Calendário">
         <div class="semana" id="semana" aria-hidden="true"></div>
         <div class="grade" id="grade"></div>
       </section>
@@ -591,7 +580,7 @@ function desenha() {
   if (!temSemApresentador()) filtro.pessoas.delete(SEM);
   $("nomeMes").textContent = new Date(mes.a, mes.m, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
   document.documentElement.style.setProperty("--mes", CORES_MES[mes.m]);
-  desenhaAbas(); desenhaAvisos(); desenhaResumo(); desenhaFiltros(); desenhaGrade(); desenhaLista(); desenhaCupons();
+  desenhaAbas(); desenhaAvisos(); desenhaFiltros(); desenhaGrade(); desenhaLista(); desenhaCupons();
 }
 function desenhaAbas() {
   const el = $("abas"), focado = document.activeElement?.dataset?.mes;
@@ -627,34 +616,29 @@ function desenhaAvisos() {
   if ($("avisos").innerHTML !== h) $("avisos").innerHTML = h;
 }
 
-function desenhaResumo() {
+/* Números do mês inteiro; os filtros não mudam o resumo. */
+function resumoDoMes() {
   const [de, ate] = limites();
   const doMes = dados.agenda.filter(i => noPeriodo(i, de, ate));
   const diasNoMes = i => contaDias(maior(i.data, de), menor(fimDe(i), ate)); // live de vários dias conta uma por dia
   const lives = doMes.filter(i => i.tipo === "live");
-  const promos = doMes.filter(i => i.tipo === "promocao").length;
-  const cupons = cuponsEntre(de, ate).length;
-  const linhas = nomesLegenda().map(n => [n, corDe(n), lives.filter(i => i.apresentador === n)]);
-  const sem = lives.filter(i => !i.apresentador);
-  if (sem.length) linhas.push(["Sem apresentador", "#E4E4EA", sem]);
-  const horas = l => l.reduce((s, i) => s + minutos(i) * diasNoMes(i), 0);
-  const total = horas(lives), quantas = lives.reduce((s, i) => s + diasNoMes(i), 0);
-  const faixa = linhas.map(([n, cor, l]) => {
-    const min = horas(l);
-    return `<div style="${pintura(cor)};flex-grow:${total ? Math.max(min / total, .16) : 1}" title="${esc(n)}: ${duracao(min)}"><span>${esc(n)}</span><b>${duracao(min)}</b></div>`;
-  }).join("") || `<div class="vazia"><span>Cadastre os apresentadores para ver as horas.</span></div>`;
-  $("resumo").innerHTML = `<div class="cartao lives"><div class="total"><b>${quantas}</b><span>${quantas === 1 ? "live" : "lives"}</span></div>
-      <div class="horas"><p>Horas de live por apresentador, ${duracao(total)} no total</p><div class="faixa">${faixa}</div></div></div>
-    <div class="cartao promocao"><b>${promos}</b><span>${promos === 1 ? "promoção" : "promoções"}</span></div>
-    <div class="cartao cupom"><b>${cupons}</b><span>${cupons === 1 ? "cupom" : "cupons"}</span></div>`;
+  return {
+    live: lives.reduce((s, i) => s + diasNoMes(i), 0),
+    promocao: doMes.filter(i => i.tipo === "promocao").length,
+    cupom: doMes.filter(i => i.tipo === "cupom").length,
+    horas: nome => duracao(lives.filter(i => nome === undefined || (i.apresentador || "") === nome).reduce((s, i) => s + minutos(i) * diasNoMes(i), 0))
+  };
 }
 
+/* Cada botão é legenda, resumo e filtro ao mesmo tempo. */
 function desenhaFiltros() {
-  const pessoa = (v, nome, cor) => `<button class="filtro" style="${pintura(cor)}" data-pessoa="${esc(v)}" aria-pressed="${filtro.pessoas.has(v)}">${esc(nome)}</button>`;
+  const r = resumoDoMes();
+  const pessoa = (v, nome, cor, horas) => `<button class="filtro" style="${pintura(cor)}" data-pessoa="${esc(v)}" aria-pressed="${filtro.pessoas.has(v)}" title="${esc(nome)}: ${horas} de live no mês. Clique para filtrar.">${esc(nome)} <span>${horas}</span></button>`;
+  const nomes = { live: ["live", "lives"], promocao: ["promoção", "promoções"], cupom: ["cupom", "cupons"] };
   const foco = document.activeElement?.dataset;
   const p = foco?.pessoa, t = foco?.tipo;
-  $("filtros").innerHTML = `<div class="grupo"><span>Apresentadores</span>${nomesLegenda().map(n => pessoa(n, n, corDe(n))).join("")}${temSemApresentador() ? pessoa(SEM, "Sem apresentador", "#E4E4EA") : ""}</div>
-    <div class="grupo"><span>Mostrar</span>${Object.entries({ live: "Lives", promocao: "Promoções", cupom: "Cupons" }).map(([k, n]) => `<button class="filtro tipo ${k}" data-tipo="${k}" aria-pressed="${filtro.tipos.has(k)}">${n}</button>`).join("")}
+  $("filtros").innerHTML = `<div class="grupo">${nomesLegenda().map(n => pessoa(n, n, corDe(n), r.horas(n))).join("")}${temSemApresentador() ? pessoa(SEM, "Sem apresentador", "#E4E4EA", r.horas("")) : ""}</div>
+    <div class="grupo">${Object.entries(nomes).map(([k, n]) => `<button class="filtro tipo ${k}" data-tipo="${k}" aria-pressed="${filtro.tipos.has(k)}" title="${k === "live" ? `${r.horas()} de live no mês. ` : ""}Clique para filtrar."><b>${r[k]}</b> ${n[r[k] === 1 ? 0 : 1]}</button>`).join("")}
     ${filtro.pessoas.size || filtro.tipos.size ? `<button class="btn simples" data-acao="limpar">Limpar filtros</button>` : ""}</div>`;
   // O redesenho troca os botões; devolve o foco a quem usa teclado.
   const alvo = p !== undefined || t !== undefined ? [...$("filtros").querySelectorAll(".filtro")].find(b => p !== undefined ? b.dataset.pessoa === p : b.dataset.tipo === t) : null;
@@ -667,14 +651,27 @@ function desenhaGrade() {
   const total = Math.ceil((antes + paraData(ate).getDate()) / 7) * 7;
   const inicio = somaDias(de, -antes);
   $("semana").innerHTML = Array.from({ length: 7 }, (_, i) => `<span>${formata(somaDias(inicio, i), { weekday: "short" }).replace(".", "")}</span>`).join("");
+  // O mês inteiro cabe na tela: a altura que sobra é dividida igualmente entre as semanas.
+  const cal = $("calendario"), semanas = total / 7, celular = innerWidth <= 700;
+  let alturaDia = 0;
+  if (celular) cal.style.height = "";
+  else {
+    const topo = cal.getBoundingClientRect().top + scrollY, cabeca = $("semana").offsetHeight + 2;
+    const altura = Math.max(innerHeight - topo - 12, semanas * 84 + cabeca);
+    cal.style.height = altura + "px";
+    alturaDia = Math.floor((altura - cabeca) / semanas);
+  }
+  const livre = alturaDia - 9 - 24; // sem as margens e a linha do número; cada item ocupa a sua altura mais 3 de espaço
+  const cabem = celular ? 4 : Math.max(1, Math.floor(livre / 25));
   let html = "";
   for (let n = 0; n < total; n++) {
     const dia = somaDias(inicio, n), itens = itensDo(dia);
-    const visiveis = itens.length > 4 ? itens.slice(0, 3) : itens;
+    const visiveis = itens.slice(0, cabem), resto = itens.length - visiveis.length;
+    const dupla = !celular && itens.length * 45 <= livre; // com espaço, mostra também o título
     const rotulo = [dataLonga(dia), dia === h ? "hoje" : "", ...itens.map(i => descreve(i))].filter(Boolean).join(". ");
     html += `<button class="dia${dia < de || dia > ate ? " fora" : ""}${dia === h ? " hoje" : ""}" data-dia="${dia}" aria-label="${esc(rotulo)}">
-      <span class="cab"><span class="num">${Number(dia.slice(8))}</span></span>
-      ${visiveis.map(chip).join("")}${itens.length > visiveis.length ? `<span class="mais">+${itens.length - visiveis.length}</span>` : ""}</button>`;
+      <span class="cab"><span class="num">${Number(dia.slice(8))}</span>${resto ? `<span class="mais">+${resto}</span>` : ""}</span>
+      ${visiveis.map(i => chip(i, dupla)).join("")}</button>`;
   }
   const focado = document.activeElement?.dataset?.dia;
   $("grade").innerHTML = html;
@@ -683,9 +680,9 @@ function desenhaGrade() {
 const descreve = i => descreveItem(i) + (i.canal ? `, no canal ${i.canal}` : "") + (i.cupom ? `, cupom: ${i.cupom}` : "");
 const descreveItem = i => i.tipo === "live" ? `Live das ${i.horaInicio} às ${i.horaFim}, ${i.apresentador || "sem apresentador"}: ${i.titulo}`
   : i.tipo === "cupom" ? `Cupom ${i.codigo}: ${i.titulo}` : `Promoção: ${i.titulo}`;
-function chip(i) {
-  const linha1 = i.tipo === "live" ? `<b>${i.horaInicio}</b> ${esc(i.apresentador || "")}` : i.tipo === "cupom" ? `<b>${esc(i.codigo)}</b>` : `<b>Promoção</b>`;
-  return `<span class="item ${i.tipo}" ${estiloItem(i)} title="${esc(descreve(i))}"><span>${linha1}</span><span>${esc(i.titulo)}</span>${i.canal ? `<span class="canal">${esc(i.canal)}</span>` : ""}${i.cupom ? `<span>Cupom: ${esc(i.cupom)}</span>` : ""}</span>`;
+function chip(i, dupla) {
+  const quem = i.tipo === "live" ? `<b>${i.horaInicio}</b> ${esc(i.apresentador || "")}` : i.tipo === "cupom" ? `<b>${esc(i.codigo)}</b>` : dupla ? "<b>Promoção</b>" : "";
+  return `<span class="item ${i.tipo}${dupla ? " dupla" : ""}" ${estiloItem(i)} title="${esc(descreve(i))}">${dupla ? `<span>${quem}</span><span>${esc(i.titulo)}</span>` : `<span>${quem} ${esc(i.titulo)}</span>`}</span>`;
 }
 
 function linhaItem(i, botoes) {
@@ -719,7 +716,7 @@ function desenhaCupons() {
     : c.validade === h ? "Ativo, termina hoje" : `Ativo até ${dataCurta(c.validade)}`;
   $("cupons").innerHTML = `<h2>Cupons</h2>
     <div class="alterna"><button data-cupons="semana" aria-pressed="${cupomPor === "semana"}">Esta semana</button><button data-cupons="mes" aria-pressed="${cupomPor === "mes"}">Em ${nomeMes}</button></div>
-    ${lista.length ? `<ul>${lista.map(c => `<li class="ticket"><button class="codigo" data-copiar="${esc(c.codigo)}" aria-label="Copiar o código ${esc(c.codigo)}">${esc(c.codigo)}${icone("copiar")}</button>
+    ${lista.length ? `<ul class="tickets">${lista.map(c => `<li class="ticket"><button class="codigo" data-copiar="${esc(c.codigo)}" aria-label="Copiar o código ${esc(c.codigo)}">${esc(c.codigo)}${icone("copiar")}</button>
       <h3>${esc(c.titulo)}</h3><p class="estado">${estado(c)}</p>${c.canal ? `<p>Canal: ${esc(c.canal)}</p>` : ""}${c.descricao ? `<p class="descricao">${esc(c.descricao)}</p>` : ""}</li>`).join("")}</ul>`
     : `<p class="vazio">Nenhum cupom ${cupomPor === "semana" ? "ativo nesta semana" : "neste mês"}.</p>`}`;
 }
@@ -1015,6 +1012,13 @@ $("arquivo").addEventListener("change", async e => { const fs = [...e.target.fil
 
 // Mantém iguais duas abas abertas no mesmo navegador.
 window.addEventListener("storage", e => { if (e.key === CHAVE && e.newValue === null) { publicado = null; errosLeitura = []; carrega(); } else if (e.key === CHAVE || e.key === null) { usaRascunho(); desenha(); if (tela && tela.nome !== "form") redesenhaJanela(); } });
+// Recalcula a altura das semanas quando a janela muda de tamanho.
+let tempoTamanho, largura = innerWidth;
+addEventListener("resize", () => {
+  if (innerWidth <= 700 && innerWidth === largura) return; // no celular, a barra do navegador muda a altura o tempo todo
+  largura = innerWidth;
+  clearTimeout(tempoTamanho); tempoTamanho = setTimeout(desenhaGrade, 120);
+});
 // Vira o dia se a página ficar aberta.
 let diaVisto = hoje();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && hoje() !== diaVisto) { diaVisto = hoje(); desenha(); } });

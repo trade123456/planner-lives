@@ -92,7 +92,8 @@ As edições de duas pessoas não se juntam. Se alguém publicar antes de você,
 
 ## Como a página conta
 
-- O resumo mostra o mês inteiro e não muda com os filtros.
+- Os botões coloridos ao lado do mês são legenda, filtro e resumo: horas de cada apresentador e total de lives, promoções e cupons. Os números são do mês inteiro e não mudam com os filtros.
+- No computador, o mês inteiro cabe na tela e as semanas têm a mesma altura. Quando não cabe tudo em um dia, aparece "+2", por exemplo. Clique no dia para ver tudo.
 - Uma ação com data inicial e final aparece em todos os dias do período.
 - Live de vários dias conta uma live por dia, com as horas de cada dia.
 - Promoção ou cupom de vários dias conta uma vez por mês, mesmo que tenha começado antes.
