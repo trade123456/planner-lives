@@ -68,15 +68,17 @@ As edições de duas pessoas não se juntam. Se alguém publicar antes de você,
 
 ```json
 [
-  {"id": "live-1", "tipo": "live", "titulo": "Live de ofertas", "data": "2027-01-07", "horaInicio": "20:00", "horaFim": "21:00", "apresentador": "Graziele", "descricao": "Mostrar os lançamentos"},
-  {"id": "promo-1", "tipo": "promocao", "titulo": "Frete grátis", "data": "2027-01-08", "descricao": "Só na loja virtual"},
+  {"id": "live-1", "tipo": "live", "titulo": "Live de ofertas", "data": "2027-01-07", "horaInicio": "20:00", "horaFim": "21:00", "apresentador": "Graziele", "canal": "Shopee", "cupom": "Cupom 25%", "descricao": "Mostrar os lançamentos"},
+  {"id": "promo-1", "tipo": "promocao", "titulo": "Frete grátis", "data": "2027-01-08", "dataFim": "2027-01-10", "descricao": "Só na loja virtual"},
   {"id": "cupom-1", "tipo": "cupom", "titulo": "Cupom da semana", "data": "2027-01-11", "validade": "2027-01-17", "codigo": "EXEMPLO15", "descricao": "15% nas lives"}
 ]
 ```
 
-- `descricao` é opcional em todos os tipos.
+- `descricao` e `canal` são opcionais em todos os tipos.
+- `cupom` é um texto livre opcional em lives e promoções, como "Moedinhas e Cupom 25%". Ele aparece na ação, mas não entra no painel nem no total de cupons; para isso, cadastre uma ação do tipo cupom.
 - `id` não pode se repetir.
 - `apresentador` é opcional e deve ser igual ao nome em `apresentadores.json`.
+- Em lives e promoções, `dataFim` é o último dia. Sem ele, o item vale só no dia de `data`.
 - No cupom, `data` é o primeiro dia e `validade` é o último.
 - A agenda começa vazia, só com `[]`.
 
@@ -91,7 +93,9 @@ As edições de duas pessoas não se juntam. Se alguém publicar antes de você,
 ## Como a página conta
 
 - O resumo mostra o mês inteiro e não muda com os filtros.
-- O total de cupons inclui os que começaram antes e ainda valem no mês.
+- Uma ação com data inicial e final aparece em todos os dias do período.
+- Live de vários dias conta uma live por dia, com as horas de cada dia.
+- Promoção ou cupom de vários dias conta uma vez por mês, mesmo que tenha começado antes.
 - O filtro por apresentador vale para as lives. Promoções e cupons continuam aparecendo, porque são de todos.
 - Live que termina depois da meia-noite conta as horas no dia em que começou.
 

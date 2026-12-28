@@ -109,10 +109,10 @@ svg.i { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; s
 .cab { display: flex; align-items: center; justify-content: space-between; min-height: 27px; }
 .num { display: grid; place-items: center; min-width: 27px; height: 27px; border-radius: 8px; font: 700 15px/1 var(--texto); }
 .hoje .num { background: var(--acento); color: #fff !important; }
-.ativos { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--tinta-2); }
 .item { display: block; min-width: 0; padding: 4px 6px; border-left: 4px solid var(--borda, var(--promo-borda)); border-radius: 6px; font-size: 13px; line-height: 1.28; }
 .item > span { display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .item b { font-weight: 700; }
+.item .canal { font-weight: 600; }
 .linha { border-left: 4px solid var(--borda, var(--promo-borda)); }
 .item.promocao, .linha.promocao { background: var(--promo); border-left-color: var(--promo-borda); }
 .item.cupom, .linha.cupom { background: var(--cupom); border: 1.5px dashed var(--cupom-borda); }
@@ -205,7 +205,7 @@ button:disabled { opacity: .6; cursor: default; }
   .semana span { font-size: 13px; }
   .dia { min-height: 66px; padding: 4px; gap: 3px; }
   .cab { justify-content: center; }
-  .ativos, .item > span { display: none; }
+  .item > span { display: none; }
   .item { height: 10px; padding: 0; border-radius: 3px; }
   .item.cupom { border-width: 1.5px; }
   .mais { padding: 0; text-align: center; line-height: 1; }
@@ -223,7 +223,6 @@ button:disabled { opacity: .6; cursor: default; }
   <symbol id="i-esq" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-dir" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
-  <symbol id="i-cupom" viewBox="0 0 24 24"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM14 6v12"/></symbol>
   <symbol id="i-copiar" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></symbol>
 </svg>
 
@@ -373,12 +372,15 @@ function leAgenda(bruto) {
       : x.tipo === "live" && x.horaInicio === x.horaFim ? "início e fim da live são iguais"
       : x.tipo === "cupom" && !String(x.codigo ?? "").trim() ? "falta o código do cupom"
       : x.tipo === "cupom" && !dataValida(x.validade) ? "validade deve usar aaaa-mm-dd"
-      : x.tipo === "cupom" && x.validade < x.data ? "a validade é anterior à data de início" : "";
+      : x.tipo === "cupom" && x.validade < x.data ? "a validade é anterior à data de início"
+      : x.tipo !== "cupom" && x.dataFim && !dataValida(x.dataFim) ? "dataFim deve usar aaaa-mm-dd"
+      : x.tipo !== "cupom" && x.dataFim && x.dataFim < x.data ? "a data final é anterior à inicial" : "";
     if (erro) return erros.push(`${onde}${titulo ? ` (${titulo})` : ""}: ${erro}`);
     let id = String(x.id ?? "").trim() || `item-${i + 1}`;
     while (ids.has(id)) id += "-b";
     ids.add(id);
     const item = { id, tipo: x.tipo, titulo, data: x.data };
+    if (x.tipo !== "cupom" && x.dataFim > x.data) item.dataFim = x.dataFim; // só quando dura mais de um dia
     if (x.tipo === "live") {
       item.horaInicio = x.horaInicio; item.horaFim = x.horaFim;
       const nome = String(x.apresentador ?? "").trim();
@@ -389,6 +391,10 @@ function leAgenda(bruto) {
     }
     const descricao = String(x.descricao ?? "").trim();
     if (descricao) item.descricao = descricao;
+    const canal = String(x.canal ?? "").trim();
+    if (canal) item.canal = canal;
+    const cupom = x.tipo === "cupom" ? "" : String(x.cupom ?? "").trim(); // texto livre, em lives e promoções
+    if (cupom) item.cupom = cupom;
     itens.push(item);
   });
   return { itens: ordena(itens), erros };
@@ -562,8 +568,15 @@ async function publicar() {
 const corDe = nome => dados.apresentadores.find(p => p.nome === nome)?.cor || "#E4E4EA";
 const passaPessoa = i => i.tipo !== "live" || !filtro.pessoas.size || filtro.pessoas.has(i.apresentador || SEM);
 const passa = i => passaPessoa(i) && (!filtro.tipos.size || filtro.tipos.has(i.tipo));
-const itensDo = dia => dados.agenda.filter(i => i.data === dia && passa(i));
-const cuponsEntre = (de, ate) => dados.agenda.filter(i => i.tipo === "cupom" && i.data <= ate && i.validade >= de);
+const fimDe = i => i.tipo === "cupom" ? i.validade : i.dataFim || i.data; // último dia do item
+const noPeriodo = (i, de, ate) => i.data <= ate && fimDe(i) >= de;
+const maior = (a, b) => a > b ? a : b, menor = (a, b) => a < b ? a : b;
+const contaDias = (de, ate) => Math.round((paraData(ate) - paraData(de)) / 864e5) + 1;
+/* No dia, as lives vêm primeiro, por horário; depois promoções e cupons. */
+const ordemDia = i => `${({ live: "0", promocao: "1", cupom: "2" })[i.tipo]}${i.horaInicio || ""}`;
+const doDia = dia => dados.agenda.filter(i => noPeriodo(i, dia, dia)).sort((a, b) => ordemDia(a).localeCompare(ordemDia(b)));
+const itensDo = dia => doDia(dia).filter(passa);
+const cuponsEntre = (de, ate) => dados.agenda.filter(i => i.tipo === "cupom" && noPeriodo(i, de, ate));
 const limites = () => [iso(new Date(mes.a, mes.m, 1)), iso(new Date(mes.a, mes.m + 1, 0))];
 function semanaAtual() {
   const h = hoje(), ini = somaDias(h, -((paraData(h).getDay() - INICIO_SEMANA + 7) % 7));
@@ -616,19 +629,21 @@ function desenhaAvisos() {
 
 function desenhaResumo() {
   const [de, ate] = limites();
-  const doMes = dados.agenda.filter(i => i.data >= de && i.data <= ate);
+  const doMes = dados.agenda.filter(i => noPeriodo(i, de, ate));
+  const diasNoMes = i => contaDias(maior(i.data, de), menor(fimDe(i), ate)); // live de vários dias conta uma por dia
   const lives = doMes.filter(i => i.tipo === "live");
   const promos = doMes.filter(i => i.tipo === "promocao").length;
   const cupons = cuponsEntre(de, ate).length;
   const linhas = nomesLegenda().map(n => [n, corDe(n), lives.filter(i => i.apresentador === n)]);
   const sem = lives.filter(i => !i.apresentador);
   if (sem.length) linhas.push(["Sem apresentador", "#E4E4EA", sem]);
-  const total = lives.reduce((s, i) => s + minutos(i), 0);
+  const horas = l => l.reduce((s, i) => s + minutos(i) * diasNoMes(i), 0);
+  const total = horas(lives), quantas = lives.reduce((s, i) => s + diasNoMes(i), 0);
   const faixa = linhas.map(([n, cor, l]) => {
-    const min = l.reduce((s, i) => s + minutos(i), 0);
+    const min = horas(l);
     return `<div style="${pintura(cor)};flex-grow:${total ? Math.max(min / total, .16) : 1}" title="${esc(n)}: ${duracao(min)}"><span>${esc(n)}</span><b>${duracao(min)}</b></div>`;
   }).join("") || `<div class="vazia"><span>Cadastre os apresentadores para ver as horas.</span></div>`;
-  $("resumo").innerHTML = `<div class="cartao lives"><div class="total"><b>${lives.length}</b><span>${lives.length === 1 ? "live" : "lives"}</span></div>
+  $("resumo").innerHTML = `<div class="cartao lives"><div class="total"><b>${quantas}</b><span>${quantas === 1 ? "live" : "lives"}</span></div>
       <div class="horas"><p>Horas de live por apresentador, ${duracao(total)} no total</p><div class="faixa">${faixa}</div></div></div>
     <div class="cartao promocao"><b>${promos}</b><span>${promos === 1 ? "promoção" : "promoções"}</span></div>
     <div class="cartao cupom"><b>${cupons}</b><span>${cupons === 1 ? "cupom" : "cupons"}</span></div>`;
@@ -655,38 +670,44 @@ function desenhaGrade() {
   let html = "";
   for (let n = 0; n < total; n++) {
     const dia = somaDias(inicio, n), itens = itensDo(dia);
-    const ativos = !filtro.tipos.size || filtro.tipos.has("cupom") ? cuponsEntre(dia, dia).length : 0;
-    const visiveis = itens.length > 3 ? itens.slice(0, 2) : itens;
-    const rotulo = [dataLonga(dia), dia === h ? "hoje" : "", ...itens.map(i => descreve(i)), ativos ? plural(ativos, "cupom ativo", "cupons ativos") : ""].filter(Boolean).join(". ");
+    const visiveis = itens.length > 4 ? itens.slice(0, 3) : itens;
+    const rotulo = [dataLonga(dia), dia === h ? "hoje" : "", ...itens.map(i => descreve(i))].filter(Boolean).join(". ");
     html += `<button class="dia${dia < de || dia > ate ? " fora" : ""}${dia === h ? " hoje" : ""}" data-dia="${dia}" aria-label="${esc(rotulo)}">
-      <span class="cab"><span class="num">${Number(dia.slice(8))}</span>${ativos ? `<span class="ativos" title="${plural(ativos, "cupom ativo", "cupons ativos")}">${icone("cupom")}${ativos}</span>` : ""}</span>
+      <span class="cab"><span class="num">${Number(dia.slice(8))}</span></span>
       ${visiveis.map(chip).join("")}${itens.length > visiveis.length ? `<span class="mais">+${itens.length - visiveis.length}</span>` : ""}</button>`;
   }
   const focado = document.activeElement?.dataset?.dia;
   $("grade").innerHTML = html;
   if (focado) $("grade").querySelector(`[data-dia="${focado}"]`)?.focus({ preventScroll: true });
 }
-const descreve = i => i.tipo === "live" ? `Live das ${i.horaInicio} às ${i.horaFim}, ${i.apresentador || "sem apresentador"}: ${i.titulo}`
+const descreve = i => descreveItem(i) + (i.canal ? `, no canal ${i.canal}` : "") + (i.cupom ? `, cupom: ${i.cupom}` : "");
+const descreveItem = i => i.tipo === "live" ? `Live das ${i.horaInicio} às ${i.horaFim}, ${i.apresentador || "sem apresentador"}: ${i.titulo}`
   : i.tipo === "cupom" ? `Cupom ${i.codigo}: ${i.titulo}` : `Promoção: ${i.titulo}`;
 function chip(i) {
   const linha1 = i.tipo === "live" ? `<b>${i.horaInicio}</b> ${esc(i.apresentador || "")}` : i.tipo === "cupom" ? `<b>${esc(i.codigo)}</b>` : `<b>Promoção</b>`;
-  return `<span class="item ${i.tipo}" ${estiloItem(i)} title="${esc(descreve(i))}"><span>${linha1}</span><span>${esc(i.titulo)}</span></span>`;
+  return `<span class="item ${i.tipo}" ${estiloItem(i)} title="${esc(descreve(i))}"><span>${linha1}</span><span>${esc(i.titulo)}</span>${i.canal ? `<span class="canal">${esc(i.canal)}</span>` : ""}${i.cupom ? `<span>Cupom: ${esc(i.cupom)}</span>` : ""}</span>`;
 }
 
 function linhaItem(i, botoes) {
   const detalhe = i.tipo === "live" ? `${i.horaInicio} às ${i.horaFim}, ${esc(i.apresentador || "sem apresentador")}`
-    : i.tipo === "cupom" ? `Cupom <b>${esc(i.codigo)}</b>, de ${dataCurta(i.data)} a ${dataCurta(i.validade)}` : "Promoção";
-  return `<li class="linha ${i.tipo}" ${estiloItem(i)}><div><h3>${esc(i.titulo)}</h3><p>${detalhe}</p>${i.descricao ? `<p class="descricao">${esc(i.descricao)}</p>` : ""}
+    : i.tipo === "cupom" ? `Cupom <b>${esc(i.codigo)}</b>` : "Promoção";
+  const periodo = fimDe(i) > i.data ? `, de ${dataCurta(i.data)} a ${dataCurta(fimDe(i))}${i.tipo === "live" ? ", todos os dias" : ""}` : "";
+  return `<li class="linha ${i.tipo}" ${estiloItem(i)}><div><h3>${esc(i.titulo)}</h3><p>${detalhe}${periodo}</p>${i.canal ? `<p>Canal: <b>${esc(i.canal)}</b></p>` : ""}${i.cupom ? `<p>Cupom: <b>${esc(i.cupom)}</b></p>` : ""}${i.descricao ? `<p class="descricao">${esc(i.descricao)}</p>` : ""}
     ${botoes ? `<div class="par" style="margin-top:8px"><button class="btn" data-editar="${esc(i.id)}" aria-label="Editar ${esc(i.titulo)}">Editar</button><button class="btn" data-excluir="${esc(i.id)}" aria-label="Excluir ${esc(i.titulo)}">Excluir</button></div>` : ""}</div></li>`;
 }
 
 function desenhaLista() {
   const [de, ate] = limites(), h = hoje();
   const atual = h >= de && h <= ate;
-  const itens = dados.agenda.filter(i => i.data >= (atual ? h : de) && i.data <= ate && passa(i));
-  const dias = [...new Set(itens.map(i => i.data))];
-  $("lista").innerHTML = `<h2>${atual ? "De hoje até o fim do mês" : "Dia a dia"}</h2>` + (dias.map(d =>
-    `<h3 class="data">${dataLonga(d)}</h3><ul class="pilha">${itens.filter(i => i.data === d).map(i => linhaItem(i)).join("")}</ul>`).join("")
+  const inicio = atual ? h : de;
+  // Live aparece em cada dia; promoção e cupom, uma vez, no primeiro dia da lista.
+  const dias = [];
+  for (let d = inicio; d <= ate; d = somaDias(d, 1)) {
+    const itens = itensDo(d).filter(i => i.tipo === "live" || maior(i.data, inicio) === d);
+    if (itens.length) dias.push([d, itens]);
+  }
+  $("lista").innerHTML = `<h2>${atual ? "De hoje até o fim do mês" : "Dia a dia"}</h2>` + (dias.map(([d, itens]) =>
+    `<h3 class="data">${dataLonga(d)}</h3><ul class="pilha">${itens.map(i => linhaItem(i)).join("")}</ul>`).join("")
     || `<p class="vazio">Nada marcado. Toque em um dia para adicionar.</p>`);
 }
 
@@ -699,7 +720,7 @@ function desenhaCupons() {
   $("cupons").innerHTML = `<h2>Cupons</h2>
     <div class="alterna"><button data-cupons="semana" aria-pressed="${cupomPor === "semana"}">Esta semana</button><button data-cupons="mes" aria-pressed="${cupomPor === "mes"}">Em ${nomeMes}</button></div>
     ${lista.length ? `<ul>${lista.map(c => `<li class="ticket"><button class="codigo" data-copiar="${esc(c.codigo)}" aria-label="Copiar o código ${esc(c.codigo)}">${esc(c.codigo)}${icone("copiar")}</button>
-      <h3>${esc(c.titulo)}</h3><p class="estado">${estado(c)}</p>${c.descricao ? `<p class="descricao">${esc(c.descricao)}</p>` : ""}</li>`).join("")}</ul>`
+      <h3>${esc(c.titulo)}</h3><p class="estado">${estado(c)}</p>${c.canal ? `<p>Canal: ${esc(c.canal)}</p>` : ""}${c.descricao ? `<p class="descricao">${esc(c.descricao)}</p>` : ""}</li>`).join("")}</ul>`
     : `<p class="vazio">Nenhum cupom ${cupomPor === "semana" ? "ativo nesta semana" : "neste mês"}.</p>`}`;
 }
 
@@ -719,10 +740,8 @@ janela.addEventListener("click", e => { if (e.target === janela && pressionouFor
 
 function telaDia() {
   const d = tela.dia;
-  const itens = dados.agenda.filter(i => i.data === d);
-  const emVigor = cuponsEntre(d, d).filter(c => c.data !== d);
+  const itens = doDia(d);
   return [dataLonga(d), `${itens.length ? `<ul class="pilha">${itens.map(i => linhaItem(i, true)).join("")}</ul>` : `<p class="vazio">Nada marcado neste dia.</p>`}
-    ${emVigor.length ? `<h3 class="sub">Cupons que seguem ativos</h3><ul class="pilha">${emVigor.map(i => linhaItem(i, true)).join("")}</ul>` : ""}
     <h3 class="sub">Adicionar</h3><div class="par">${Object.entries(TIPOS).map(([k, n]) => `<button class="btn" data-novo="${k}">${n}</button>`).join("")}</div>`];
 }
 
@@ -731,27 +750,38 @@ function telaForm() {
   const campo = (nome, rotulo, tipo, extra = "", classe = "", ajuda = "") =>
     `<label class="campo ${classe}"><span>${rotulo}</span><input name="${nome}" type="${tipo}" value="${esc(v[nome])}" ${extra}>${ajuda}</label>`;
   const nomes = nomesLegenda();
-  const especificos = t === "live" ? campo("horaInicio", "Início", "time", "required") + campo("horaFim", "Fim", "time", "required") +
+  const especificos = t === "live" ? campo("horaInicio", "Início da live", "time", "required") + campo("horaFim", "Fim da live", "time", "required") +
       `<p class="dica largo" id="dicaHora" style="grid-column:1/-1" aria-live="polite"></p>
       <fieldset class="campo largo"><legend>Apresentador</legend><div class="opcoes">${[...nomes, ""].map(n =>
-        `<label><input type="radio" name="apresentador" value="${esc(n)}" ${(v.apresentador || "") === n ? "checked" : ""}><span style="${pintura(n ? corDe(n) : "#E4E4EA")}">${esc(n || "Sem apresentador")}</span></label>`).join("")}</div></fieldset>`
-    : t === "cupom" ? campo("validade", "Válido até", "date", "required") : "";
+        `<label><input type="radio" name="apresentador" value="${esc(n)}" ${(v.apresentador || "") === n ? "checked" : ""}><span style="${pintura(n ? corDe(n) : "#E4E4EA")}">${esc(n || "Sem apresentador")}</span></label>`).join("")}</div></fieldset>` : "";
   const dica = { live: "Tema, produtos e avisos para o apresentador", promocao: "Oferta, produtos e regras", cupom: "Desconto e regras de uso" }[t];
   return [tela.id ? `Editar ${TIPOS[t].toLowerCase()}` : t === "promocao" || t === "live" ? `Nova ${TIPOS[t].toLowerCase()}` : "Novo cupom",
     `<form id="form" novalidate><div class="campos">
       <fieldset class="campo largo"><legend>Tipo</legend><div class="opcoes">${Object.entries(TIPOS).map(([k, n]) => `<label><input type="radio" name="tipo" value="${k}" ${k === t ? "checked" : ""}><span>${n}</span></label>`).join("")}</div></fieldset>
       ${campo("titulo", "Título", "text", `required maxlength="120" autocomplete="off"`, "largo")}
       ${t === "cupom" ? campo("codigo", "Código", "text", `required maxlength="60" autocapitalize="characters" autocomplete="off"`, "largo") : ""}
-      ${campo("data", t === "cupom" ? "Válido a partir de" : "Data", "date", "required", t === "cupom" ? "" : "largo")}
+      ${campo("data", "Início", "date", "required")}
+      ${campo("fim", "Fim (opcional)", "date", `min="${esc(v.data)}"`)}
+      <p class="dica" id="dicaDias" style="grid-column:1/-1;margin-top:-6px" aria-live="polite"></p>
       ${especificos}
+      ${campo("canal", "Canal (opcional)", "text", `maxlength="60" list="canais" placeholder="Shopee, TikTok, Instagram..."`, t === "cupom" ? "largo" : "")}
+      ${t === "cupom" ? "" : campo("cupom", "Cupom (opcional)", "text", `maxlength="120" autocomplete="off" placeholder="Código ou regra"`)}
+      <datalist id="canais">${[...new Set(dados.agenda.map(i => i.canal).filter(Boolean))].map(c => `<option value="${esc(c)}"></option>`).join("")}</datalist>
       <label class="campo largo"><span>Descrição (opcional)</span><textarea name="descricao" maxlength="600" placeholder="${dica}">${esc(v.descricao)}</textarea></label>
       <p class="msg-erro" id="erroForm" role="alert"></p></div>
       <div class="botoes" style="margin-top:8px"><button class="btn forte">Salvar</button><button type="button" class="btn" data-acao="voltar">Cancelar</button></div></form>`];
 }
 function abreForm(tipo, item) {
-  abre({ nome: "form", id: item?.id, dia: tela?.dia || item?.data, valores: item ? { ...item } : { tipo, titulo: "", data: tela.dia, validade: tela.dia, horaInicio: "19:00", horaFim: "20:00" } });
+  abre({ nome: "form", id: item?.id, dia: tela?.dia || item?.data, valores: item ? { ...item, fim: fimDe(item) > item.data ? fimDe(item) : "" } : { tipo, titulo: "", data: tela.dia, fim: "", horaInicio: "19:00", horaFim: "20:00" } });
   $("form").elements.titulo.focus();
-  dicaHora();
+  dicaHora(); dicaDias();
+}
+function dicaDias() {
+  const f = $("form"), el = $("dicaDias");
+  if (!f || !el) return;
+  const a = f.elements.data.value, b = f.elements.fim.value || a;
+  const n = dataValida(a) && dataValida(b) && b >= a ? contaDias(a, b) : 0;
+  el.textContent = n > 1 ? `Aparece em ${n} dias do planner, de ${dataCurta(a)} a ${dataCurta(b)}.` : n ? "Aparece em um dia só. Para mais dias, preencha o fim." : "";
 }
 function dicaHora() {
   const f = $("form"), el = $("dicaHora");
@@ -912,6 +942,12 @@ janela.addEventListener("input", e => {
   if (tela?.nome === "form") {
     $("erroForm").textContent = "";
     if (t.name === "horaInicio" || t.name === "horaFim") dicaHora();
+    if (t.name === "data" || t.name === "fim") {
+      const f = $("form").elements;
+      // Mudar o início para depois do fim leva o fim junto.
+      if (t.name === "data" && dataValida(f.data.value)) { f.fim.min = f.data.value; if (f.fim.value && f.fim.value < f.data.value) f.fim.value = f.data.value; }
+      dicaDias();
+    }
   } else if (t.dataset.cor !== undefined) {
     dados.apresentadores[t.dataset.cor].cor = t.value.toUpperCase();
     grava(); desenha();
@@ -923,8 +959,8 @@ janela.addEventListener("change", e => {
     // Troca os campos sem perder o que já foi preenchido.
     Object.assign(tela.valores, Object.fromEntries(new FormData($("form"))));
     const v = tela.valores;
-    v.horaInicio ||= "19:00"; v.horaFim ||= "20:00"; v.validade ||= v.data;
-    redesenhaJanela(); dicaHora();
+    v.horaInicio ||= "19:00"; v.horaFim ||= "20:00";
+    redesenhaJanela(); dicaHora(); dicaDias();
     $("form").querySelector('[name="tipo"]:checked').focus();
   } else if (t.dataset.nome !== undefined) {
     const i = Number(t.dataset.nome), p = dados.apresentadores[i], nome = t.value.trim();
@@ -956,7 +992,10 @@ janela.addEventListener("submit", e => {
   const v = Object.fromEntries(new FormData(e.target));
   const falta = (nome, msg) => { $("erroForm").textContent = msg; f[nome].focus(); };
   if (!v.titulo.trim()) return falta("titulo", "Escreva o título.");
-  if (!dataValida(v.data)) return falta("data", "Escolha a data.");
+  if (!dataValida(v.data)) return falta("data", "Escolha a data de início.");
+  v.fim ||= v.data; // sem fim, vale só no dia de início
+  if (!dataValida(v.fim)) return falta("fim", "Confira a data de fim.");
+  if (v.fim < v.data) return falta("fim", "O fim precisa ser igual ou depois do início.");
   if (v.tipo === "live") {
     if (!horaValida(v.horaInicio)) return falta("horaInicio", "Informe o horário de início.");
     if (!horaValida(v.horaFim)) return falta("horaFim", "Informe o horário de fim.");
@@ -964,13 +1003,11 @@ janela.addEventListener("submit", e => {
   }
   if (v.tipo === "cupom") {
     if (!v.codigo.trim()) return falta("codigo", "Escreva o código do cupom.");
-    if (!dataValida(v.validade)) return falta("validade", "Escolha até quando o cupom vale.");
-    if (v.validade < v.data) return falta("validade", "A validade precisa ser igual ou depois do início.");
   }
   const id = tela.id || novoId();
-  const item = leAgenda([{ ...v, id }]).itens[0];
+  const item = leAgenda([{ ...v, id, [v.tipo === "cupom" ? "validade" : "dataFim"]: v.fim }]).itens[0];
   altera(s => { s.agenda = s.agenda.filter(i => i.id !== id); s.agenda.push(item); }, `${TIPOS[item.tipo]} ${item.tipo === "cupom" ? "salvo" : "salva"}.`);
-  abre({ nome: "dia", dia: item.data });
+  abre({ nome: "dia", dia: noPeriodo(item, tela.dia, tela.dia) ? tela.dia : item.data });
   $("tituloJanela").focus();
 });
 
